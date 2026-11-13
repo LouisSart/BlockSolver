@@ -159,11 +159,13 @@ struct BlockSolver {
         );
     }
 
-    auto solve(const Solutions<CubieCube> &roots) const {
+    auto solve(const Solutions<CubieCube> &roots,
+                const unsigned max_depth = 30,
+                const unsigned slackness = 0) const {
         return IDAstar<false, CubieCube>(roots,
             [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
             [&](const CubieCube &cc) -> bool {return is_solved(cc);},
-            expand, 30);
+            expand, max_depth, slackness);
     }
 };
 
@@ -241,11 +243,13 @@ struct L3CSolver {
         return edge_solver.is_solved(cc) && (ptable[index(cc)] == 0);
     }
 
-    Solutions<CubieCube> solve(const Solutions<CubieCube>& roots) const{
+    Solutions<CubieCube> solve(const Solutions<CubieCube>& roots,
+                    const unsigned max_depth = 30,
+                    const unsigned slackness = 0) const{
         return IDAstar<false, CubieCube>(roots,
             [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
             [&](const CubieCube &cc) -> bool {return is_solved(cc);},
-            expand, 30);
+            expand, max_depth, 0); // 0 slackness allowed because this step is final
     }
 };
 
