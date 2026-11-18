@@ -12,8 +12,8 @@ int main (int argc, const char* argv[]){
 
     if (strcmp(argv[1], "l3c") == 0) {
 
-        auto root = make_root(Cube333::CubieCube(scramble));
-        solvers::three_step_l3c_solver.solve({root}, max_depth, slackness).show<Move>();
+        auto roots = solvers::make_222_roots(Cube333::CubieCube(scramble));
+        show(solvers::three_step_l3c_solver.solve(roots, max_depth, slackness));
 
     } else {
         print("Invalid or no argument");

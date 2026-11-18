@@ -3,6 +3,7 @@
 #include "../extern/EpiCube/333/cubie_cube.hpp"
 #include "../extern/EpiCube/lib/pruning_table.hpp"
 #include "../extern/EpiCube/lib/search.hpp"
+#include "../extern/EpiCube/333/symmetry.hpp"
 
 using namespace Cube333;
 
@@ -268,5 +269,7 @@ extern F2LM1 f2lm1_solver;
 extern EDGES edge_solver;
 extern L3C l3c_solver;
 extern MultiStep<CubieCube, B222, F2LM1, EDGES, L3C> three_step_l3c_solver;
+
+Solutions<CubieCube> make_222_roots(const CubieCube&);
 
 } // namespace solvers
