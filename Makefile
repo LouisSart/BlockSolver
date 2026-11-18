@@ -8,16 +8,16 @@ OBJ_DIR = obj
 
 epic: $(OBJ_DIR)/block.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c src/main.cpp -o $(OBJ_DIR)/main.o
-	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o obj/main.o -o epic
+	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o obj/main.o -o $(OBJ_DIR)/epic
 
 block_test: $(OBJ_DIR)/block.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c test/block_solver.cpp -o $(OBJ_DIR)/block_test.o
-	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o obj/block_test.o -o block_test
+	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o obj/block_test.o -o $(OBJ_DIR)/block_test
 
 $(OBJ_DIR)/block.o: $(EPICUBE_DIR)/obj/333.o src/block.cpp src/block.hpp | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c src/block.cpp -o $(OBJ_DIR)/block.o
 
-$(EPICUBE_DIR)/obj/333.o: $(EPICUBE_DIR)/333/333.cpp $(EPICUBE_DIR)/lib/* |obj
+$(EPICUBE_DIR)/obj/333.o: $(EPICUBE_DIR)/333/333.cpp $(EPICUBE_DIR)/lib/* | obj
 	$(MAKE) obj/333.o -C $(EPICUBE_DIR)
 
 # Objects directory
@@ -32,4 +32,4 @@ clean:
 cleanup: clean
 	rm -rf $(XDG_DATA_HOME)/epic/
 
-.PHONY: all clean cleanup
+.PHONY: all clean cleanup epic block_test
