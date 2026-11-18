@@ -140,6 +140,7 @@ struct Block {
 template<typename... Blocks>
 struct BlockSolver {
     std::tuple<Blocks...> blocks;
+    std::vector<unsigned> rotations{};
 
     BlockSolver(Blocks... b) : blocks{b...}{}
 
@@ -158,6 +159,21 @@ struct BlockSolver {
                 return (... && block.is_solved(cc));
             }, blocks
         );
+    }
+
+    Solutions<CubieCube> rotate(const Solutions<CubieCube>& nodes) {
+        Solutions<CubieCube> ret;
+
+        for (auto node : nodes) {
+            for (unsigned r : rotations){
+                ret.emplace_back(new Node(
+                    node->state.get_conjugate(r), node->depth,
+                    node->shared_from_this(), node->inverse,
+                    Move::NONE, sym_combine(node->sym, r))
+                );
+            }
+        }
+        return ret;
     }
 
     auto solve(const Solutions<CubieCube> &roots,
