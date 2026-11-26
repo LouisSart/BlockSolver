@@ -26,7 +26,7 @@ obj:
 
 # Règle de nettoyage des fichiers objets compilés
 clean:
-	rm -f $(OBJ_DIR)/*.o $(OBJ_DIR)/test 
+	rm -f $(OBJ_DIR)/*
 
 # Règle de nettoyage des datas stockées sur le disque
 cleanup: clean
