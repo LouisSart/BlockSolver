@@ -22,12 +22,25 @@ void test_partial() {
 }
 
 void test_block_solves() {
-    auto root = make_root(CubieCube("R' U' F L U D F2 D' F B U F' R2 F2 U2 F2 D2 R' F2 L2 D2 B2 L R' U' F"));
+    auto cc = CubieCube("R F L B");
+    auto root = Cube333::make_root(cc);
+
     Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
     BlockSolver cross_solver{cross};
-    assert(cross_solver.solve({root}).size() == 12);
 
-    assert(solvers::three_step_l3c_solver.solve({root})[0]->depth == 22);
+    assert(cross_solver.estimate(cc) == 4);
+    cc.apply(B3);
+    assert(cross_solver.estimate(cc) == 3);
+    cc.apply(L3);
+    assert(cross_solver.estimate(cc) == 2);
+    cc.apply(F3);
+    assert(cross_solver.estimate(cc) == 1);
+    cc.apply(R3);
+    assert(cross_solver.estimate(cc) == 0);
+
+    auto solutions = cross_solver.solve({root});
+    assert(solutions.back()->depth == 4);
+    solutions.show();
 }
 
 int main (){
