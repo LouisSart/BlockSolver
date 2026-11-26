@@ -182,6 +182,14 @@ struct BlockSolver {
                     node->shared_from_this(), node->inverse,
                     Move::NONE, sym_combine(node->sym, r))
                 );
+
+                if (niss) {
+                    ret.emplace_back(new Node(
+                        node->state.get_inverse().get_conjugate(r), node->depth,
+                        node->shared_from_this(), !node->inverse,
+                        Move::NONE, sym_combine(node->sym, r))
+                    );
+                }
             }
         }
         return ret;
