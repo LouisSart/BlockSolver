@@ -140,9 +140,20 @@ struct Block {
 template<typename... Blocks>
 struct BlockSolver {
     std::tuple<Blocks...> blocks;
-    std::vector<unsigned> rotations{};
+    const std::vector<unsigned> rotations;
 
-    BlockSolver(Blocks... b) : blocks{b...}{}
+    bool niss = false;
+    unsigned slackness = 0;
+    unsigned max_depth = 30;
+
+    BlockSolver(const std::vector<unsigned> &r, Blocks... b) : rotations{r}, blocks{b...} {}
+    BlockSolver(Blocks... b) : rotations{0}, blocks{b...} {}
+
+    void set_parameters(bool n, unsigned s, unsigned m) {
+        niss = s;
+        slackness = s;
+        max_depth = m;
+    }
 
     unsigned estimate(const CubieCube& cc) const {
         return std::apply(
@@ -161,8 +172,8 @@ struct BlockSolver {
         );
     }
 
-    Solutions<CubieCube> rotate(const Solutions<CubieCube>& nodes) {
-        Solutions<CubieCube> ret;
+    Solutions<CubieCube, Move> rotate(const Solutions<CubieCube, Move>& nodes) const {
+        Solutions<CubieCube, Move> ret;
 
         for (auto node : nodes) {
             for (unsigned r : rotations){
@@ -176,10 +187,9 @@ struct BlockSolver {
         return ret;
     }
 
-    auto solve(const Solutions<CubieCube> &roots,
-                const unsigned max_depth = 30,
-                const unsigned slackness = 0) const {
-        return IDAstar<false, CubieCube>(roots,
+    auto solve(const Solutions<CubieCube, Move> &roots) const {
+
+        return IDAstar<false, CubieCube, Move>(rotate(roots),
             [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
             [&](const CubieCube &cc) -> bool {return is_solved(cc);},
             expand, max_depth, slackness);
@@ -188,7 +198,7 @@ struct BlockSolver {
 
 template<typename... Solvers>
 auto make_multistep_solver(Solvers... solvers) {
-    return MultiStep<CubieCube, Solvers...>(solvers...);
+    return MultiStep<CubieCube, Move, Solvers...>(solvers...);
 }
 
 template<typename EdgeSolver>
@@ -247,23 +257,23 @@ struct L3CSolver {
         return cc.cp.index() * COCARD + cc.co.index(true);
     }
 
-    void from_index(const unsigned& c, CubieCube& cc) const{
+    void from_index(const unsigned& c, CubieCube& cc) const {
         cc.cp.set_from_index(c / COCARD);
         cc.co.set_from_index(c % COCARD, true);
     }
 
-    unsigned estimate(const CubieCube& cc) const{
+    unsigned estimate(const CubieCube& cc) const {
         return std::max(edge_solver.estimate(cc), ptable.estimate(index(cc)));
     }
 
-    bool is_solved(const CubieCube& cc) const{
+    bool is_solved(const CubieCube& cc) const {
         return edge_solver.is_solved(cc) && (ptable[index(cc)] == 0);
     }
 
-    Solutions<CubieCube> solve(const Solutions<CubieCube>& roots,
+    Solutions<CubieCube, Move> solve(const Solutions<CubieCube, Move>& roots,
                     const unsigned max_depth = 30,
-                    const unsigned slackness = 0) const{
-        return IDAstar<false, CubieCube>(roots,
+                    const unsigned slackness = 0) const {
+        return IDAstar<false, CubieCube, Move>(roots,
             [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
             [&](const CubieCube &cc) -> bool {return is_solved(cc);},
             expand, max_depth, 0); // 0 slackness allowed because this step is final
@@ -272,20 +282,23 @@ struct L3CSolver {
 
 namespace solvers {
 
-extern Block<1, 3> b222;
-extern Block<2, 4> f2lm1;
-extern Block<0, 4> top_cross;
+
+// extern const Block<1, 3> b222;
+// extern const Block<2, 4> f2lm1;
+// extern const Block<0, 4> top_cross;
 using B222 = BlockSolver<Block<1, 3>>;
 using F2LM1 = BlockSolver<Block<1, 3>, Block<2, 4>>;
 using EDGES = BlockSolver<Block<1, 3>, Block<2, 4>, Block<0, 4>>;
 using L3C = L3CSolver<EDGES>;
 
-extern B222 b222_solver;
-extern F2LM1 f2lm1_solver;
-extern EDGES edge_solver;
-extern L3C l3c_solver;
-extern MultiStep<CubieCube, B222, F2LM1, EDGES, L3C> three_step_l3c_solver;
+B222 make_222_block_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
+// extern const B222 b222_solver;
+// extern const F2LM1 f2lm1_solver;
+// extern const EDGES edge_solver;
+// extern const L3C l3c_solver;
+// extern const MultiStep<CubieCube, Move, B222, F2LM1, L3C> three_step_l3c_solver;
 
-Solutions<CubieCube> make_222_roots(const CubieCube&);
+// extern const std::vector<unsigned> b222_rotations;
+// extern const std::vector<unsigned> b222_to_f2lm1_rotations;
 
 } // namespace solvers

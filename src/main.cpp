@@ -7,15 +7,21 @@
 int main (int argc, const char* argv[]){
 
     auto scramble = make_sequence(argv[argc - 1]);
-    unsigned max_depth = get_option("-M", argc, argv, 30);
-    unsigned slackness = get_option("-O", argc, argv, 0);
+    const bool niss = get_option("-N", argc, argv, true);
+    const unsigned slackness = get_option("-O", argc, argv, 0);
+    const unsigned max_depth = get_option("-M", argc, argv, 30);
 
     if (strcmp(argv[1], "l3c") == 0) {
 
-        auto roots = solvers::make_222_roots(Cube333::CubieCube(scramble));
-        show(solvers::three_step_l3c_solver.solve(roots, max_depth, slackness));
+        // auto roots = solvers::make_222_roots(Cube333::CubieCube(scramble));
+        // show(solvers::three_step_l3c_solver.solve(roots, max_depth, slackness));
 
-    } else {
+    } else if (strcmp(argv[1], "222") == 0) {
+        auto solver = solvers::make_222_block_solver(true, slackness, max_depth);
+        auto solutions = solver.solve(make_root(Cube333::CubieCube(scramble)));
+        solutions.sort_by_depth();
+        solutions.show()
+;    } else {
         print("Invalid or no argument");
     };
     return 0;
