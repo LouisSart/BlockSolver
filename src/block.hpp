@@ -142,6 +142,7 @@ struct BlockSolver {
     std::tuple<Blocks...> blocks;
     const std::vector<unsigned> rotations;
 
+    std::string label = "";
     bool niss = false;
     unsigned slackness = 0;
     unsigned max_depth = 30;
@@ -175,19 +176,23 @@ struct BlockSolver {
     Solutions<CubieCube, Move> rotate(const Solutions<CubieCube, Move>& nodes) const {
         Solutions<CubieCube, Move> ret;
 
+        unsigned step;
+        if (nodes.back()->is_root()) step = 0;
+        else step = nodes.back()->step + 1;
+
         for (auto node : nodes) {
             for (unsigned r : rotations){
                 ret.emplace_back(new Node(
                     node->state.get_conjugate(r), node->depth,
                     node->shared_from_this(), node->inverse,
-                    Move::NONE, sym_combine(node->sym, r))
+                    Move::NONE, sym_combine(node->sym, r), step)
                 );
 
                 if (niss) {
                     ret.emplace_back(new Node(
                         node->state.get_inverse().get_conjugate(r), node->depth,
                         node->shared_from_this(), !node->inverse,
-                        Move::NONE, sym_combine(node->sym, r))
+                        Move::NONE, sym_combine(node->sym, r), step)
                     );
                 }
             }
