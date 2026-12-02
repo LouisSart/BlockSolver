@@ -1,109 +1,30 @@
-#include <cassert>
+#include "../extern/EpiCube/lib/option.hpp"
+#include "../extern/EpiCube/lib/utils.hpp"
+#include "../src/block.hpp"
 #include <cstring>
 
-#include "123.hpp"
-#include "222.hpp"
-#include "223.hpp"
-#include "F2L-1.hpp"
-#include "multistep.hpp"
-#include "option.hpp"
-#include "two_gen.hpp"
 
-int main(int argc, const char* argv[]) {
-    auto scramble = Algorithm(argv[argc - 1]);
+int main (int argc, const char* argv[]){
 
-    unsigned slackness = get_option("-s", argc, argv, 0);
-    unsigned max_depth = get_option("-M", argc, argv, 15);
-    unsigned breadth = get_option("-b", argc, argv, 5000);
-    bool linear = find_option("-L", argc, argv);
+    auto scramble = make_sequence(argv[argc - 1]);
+    const bool niss = get_option("-N", argc, argv, true);
+    const unsigned slackness = get_option("-O", argc, argv, 0);
+    const unsigned max_depth = get_option("-M", argc, argv, 30);
 
-    if (strcmp(argv[1], "123") == 0) {
-        auto roots = std::deque{block_solver_123::initialize(scramble)};
-        if (linear) {
-            roots.push_back(
-                block_solver_123::initialize(scramble.get_inverse()));
-            roots.back()->inverse = true;
-        }
-        auto solutions = block_solver_123::solve(roots, max_depth, slackness);
-        solutions.sort_by_depth();
-        solutions.show();
+    if (strcmp(argv[1], "l3c") == 0) {
+
+        auto solver = solvers::make_block_l3c_solver(true, slackness, max_depth);
+        auto solutions = solver.solve<false>(make_root(Cube333::CubieCube(scramble)));
+        solver.show(solutions);
 
     } else if (strcmp(argv[1], "222") == 0) {
-        auto roots = std::deque{block_solver_222::initialize(scramble)};
-        if (linear) {
-            roots.push_back(
-                block_solver_222::initialize(scramble.get_inverse()));
-            roots.back()->inverse = true;
-        }
-        auto solutions = block_solver_222::solve(roots, max_depth, slackness);
+
+        auto solver = solvers::make_222_block_solver(true, slackness, max_depth);
+        auto solutions = solver.solve(make_root(Cube333::CubieCube(scramble)));
         solutions.sort_by_depth();
         solutions.show();
 
-    } else if (strcmp(argv[1], "223") == 0) {
-        auto roots = std::deque{block_solver_223::initialize(scramble)};
-        if (linear) {
-            roots.push_back(
-                block_solver_223::initialize(scramble.get_inverse()));
-            roots.back()->inverse = true;
-        }
-        auto solutions = block_solver_223::multi_root_solve(roots, max_depth, slackness);
-        solutions.sort_by_depth();
-        solutions.show();
-
-    } else if (strcmp(argv[1], "F2L-1") == 0) {
-        auto roots = std::deque{block_solver_F2Lm1::initialize(scramble)};
-        if (linear) {
-            roots.push_back(
-                block_solver_F2Lm1::initialize(scramble.get_inverse()));
-            roots.back()->inverse = true;
-        }
-        auto solutions = block_solver_F2Lm1::solve(roots, max_depth, slackness);
-        solutions.sort_by_depth();
-        solutions.show();
-
-    } else if (strcmp(argv[1], "multistep") == 0) {
-        auto solutions = multistep(scramble, max_depth, breadth, slackness);
-
-        for (auto&& node : solutions) {
-            std::cout << "----------------" << std::endl;
-            node->get_skeleton({"2x2x2", "2x2x3", "F2L-1"}).show();
-        }
-
-    } else if (strcmp(argv[1], "two_gen_finish") == 0) {
-        unsigned max_depth = get_option("-M", argc, argv, 20);
-        auto root = two_gen::initialize(scramble);
-
-        auto solutions = two_gen::solve(root, max_depth, slackness);
-
-        solutions.sort_by_depth();
-        solutions.show();
-
-    } else if (strcmp(argv[1], "two_gen_reduction") == 0) {
-        two_gen_reduction::load_tables();
-        auto roots = std::deque{two_gen_reduction::initialize(scramble)};
-        if (linear) {
-            roots.push_back(
-                two_gen_reduction::initialize(scramble.get_inverse()));
-            roots.back()->inverse = true;
-        }
-        auto solutions =
-            two_gen_reduction::multi_root_solve(roots, max_depth, slackness);
-        solutions.sort_by_depth();
-        solutions.show();
-    } else if (strcmp(argv[1], "two_gen") == 0) {
-        unsigned max_depth = get_option("-M", argc, argv, 25);
-        two_gen::load_tables();
-        two_gen_reduction::load_tables();
-
-        auto root = std::make_shared<StepNode>(scramble);
-        auto solutions = reduction({root}, max_depth, breadth, slackness);
-        for (auto&& node : solutions) {
-            std::cout << "----------------" << std::endl;
-            node->get_skeleton({"Reduction", "2-Gen Finish"}).show();
-        }
-    } else {
-        std::cout << "Invalid argument: " << argv[1] << std::endl;
-    }
+    } else { print("Invalid or no argument"); }
 
     return 0;
 }

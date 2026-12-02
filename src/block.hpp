@@ -1,232 +1,329 @@
-#pragma once
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <iostream>
-#include <list>
+#include <algorithm> // std::find
+#include <limits> // std::numeric_limits
+#include "../extern/EpiCube/333/cubie_cube.hpp"
+#include "../extern/EpiCube/lib/pruning_table.hpp"
+#include "../extern/EpiCube/lib/search.hpp"
+#include "../extern/EpiCube/333/symmetry.hpp"
 
-#include "coordinate.hpp"
-#include "coordinate_block_cube.hpp"
-#include "cubie_cube.hpp"
-#include "pruning_table.hpp"
-#include "utils.hpp"
+using namespace Cube333;
 
-template <unsigned nc, unsigned ne>
+static fs::path program_name = "epic";
+static fs::path data_dir = app_data_directory() / program_name;
+static fs::path ptable_dir = data_dir / "ptables";
+
+template<unsigned NC, unsigned NE>
 struct Block {
-    std::array<Corner, nc> corners;  // corner indices
-    std::array<Edge, ne> edges;      // edge indices
+    static constexpr unsigned CLCARD = Layout<Cube333::NC, NC>::CARD;
+    static constexpr unsigned CPCARD = Permutation<NC>::CARD;
+    static constexpr unsigned COCARD = Orientation<NC, 3>::CARD;
+    static constexpr unsigned CCARD = CLCARD * CPCARD * COCARD;
+    static constexpr unsigned ELCARD = Layout<Cube333::NE, NE>::CARD;
+    static constexpr unsigned EPCARD = Permutation<NE>::CARD;
+    static constexpr unsigned EOCARD = Orientation<NE>::CARD;
+    static constexpr unsigned ECARD = ELCARD * EPCARD * EOCARD;
+    static constexpr unsigned CARD = CCARD * ECARD;
 
-    std::string name;
-    std::string id;
+    const std::array<unsigned, NC> corners;
+    const std::array<unsigned, NE> edges;
 
-    CoordinateBlockCube solved;  // The solved state cbc
+    PruningTable<CARD> ptable;
+    fs::path ptable_path;
 
-    static constexpr unsigned n_cp = factorial(nc);
-    static constexpr unsigned n_co = ipow(3, nc);
-    static constexpr unsigned n_ep = factorial(ne);
-    static constexpr unsigned n_eo = ipow(2, ne);
-    static constexpr unsigned n_cl = binomial(NC, nc);
-    static constexpr unsigned n_el = binomial(NE, ne);
-    static constexpr size_t n_cs = n_cp * n_co * n_cl;
-    static constexpr size_t n_es = n_ep * n_eo * n_el;
+    Block(const std::array<unsigned, NC> &c, const std::array<unsigned, NE> &e, const std::string bname = "", const bool no_build = false) : corners{c}, edges{e} {
+        static_assert(ECARD < std::numeric_limits<unsigned>::max() / CCARD); // do not overflow unsigned
+        static_assert(CCARD < std::numeric_limits<unsigned>::max() / ECARD); // do not overflow unsigned
+        static_assert(NC < Cube333::NC); // no full corner blocks because of constraints on CO
+        static_assert(NE < Cube333::NE); // no full edge blocks because of constraints on EO
 
-   private:
-    // Buffer arrays for CubieCube <=> CoordinateBlockCube conversion
-    std::array<unsigned, NC> cl;  // Corner layout
-    std::array<unsigned, NE> el;  // Edge layout
-    std::array<unsigned, nc> cp;  // Permutation of the block corners
-    std::array<unsigned, ne> ep;  // Permutation of the block edges
-    std::array<unsigned, nc> co;  // Orientation of the block corners
-    std::array<unsigned, ne> eo;  // Orientation of the block edges
-   public:
-    Block() {}
+        if (bname.size() == 0) {
+            ptable_path = ptable_dir / id();
+        } else {ptable_path = ptable_dir / bname;}
 
-    Block(std::string n, const std::array<Corner, nc> &c,
-          const std::array<Edge, ne> &e)
-        : corners{c}, edges{e}, name{n} {
-        assert(c.size() == nc);
-        assert(e.size() == ne);
+        if(!no_build){
+            if (!ptable.load(ptable_path)){
+                ptable.template generate<CubieCube, true>(
+                    [this](const CubieCube& cc){return index(cc);},
+                    [this](const unsigned &c, CubieCube& cc){from_index(c, cc);},
+                    HTM::moves, 3, 3 + NC + NE // weird tuning for switch depths, but it kinda works lol
+                );
+                ptable.write(ptable_path);
+            }
+        }
+    }
 
-        // Sort corners and edges for unicity
-        std::sort(corners.begin(), corners.end(),
-                  [](const Cubie &c1, const Cubie &c2) { return (c1 < c2); });
-        std::sort(edges.begin(), edges.end(),
-                  [](const Cubie &e1, const Cubie &e2) { return (e1 < e2); });
-        id = compute_id();
-        solved = to_coordinate_block_cube(CubieCube());
-    };
+    unsigned corner_index(const CubieCube &cc) const {
+        if constexpr (NC == 0) {
+            return 0;
+        } else {
+            Layout<Cube333::NC, NC> l(cc.cp, corners);
+            Permutation<NC> p = cc.cp.get_sub_permutation<NC>(corners);
+            Orientation<NC, 3> o = cc.co.get_sub_orientation<NC>(l);
+            return (l.index() * CPCARD + p.index()) * COCARD + o.index();
+        }
+    }
 
-    std::string compute_id() const {
-        std::array<unsigned, NC> corner_positions{0};
-        std::array<unsigned, NE> edge_positions{0};
+    unsigned edge_index(const CubieCube &cc) const {
+        if constexpr (NE == 0) {
+            return 0;
+        } else {
+            Layout<Cube333::NE, NE> l(cc.ep, edges);
+            Permutation<NE> p = cc.ep.get_sub_permutation<NE>(edges);
+            Orientation<NE> o = cc.eo.get_sub_orientation<NE>(l);
+            return (l.index() * EPCARD + p.index()) * EOCARD + o.index();
+        }
+    }
 
+    unsigned index(const CubieCube& cc) const {
+        return corner_index(cc) * ECARD + edge_index(cc);
+    }
+
+    void corners_from_index(const unsigned &c, CubieCube& cc) const {
+        if constexpr (NC > 0) {
+            unsigned li = (c / COCARD) / CPCARD;
+            unsigned pi = (c / COCARD) % CPCARD;
+            unsigned oi = c % COCARD;
+
+            Layout<Cube333::NC, NC> l(li);
+            cc.cp.set_from_partial_index(pi, l, corners);
+            cc.co.set_from_partial_index(oi, l);
+        }
+    }
+
+    void edges_from_index(const unsigned &c, CubieCube& cc) const {
+        if constexpr (NE > 0) {
+            unsigned li = (c / EOCARD) / EPCARD;
+            unsigned pi = (c / EOCARD) % EPCARD;
+            unsigned oi = c % EOCARD;
+
+            Layout<Cube333::NE, NE> l(li);
+            cc.ep.set_from_partial_index(pi, l, edges);
+            cc.eo.set_from_partial_index(oi, l);
+        }
+    }
+
+    void from_index(const unsigned &c, CubieCube& cc) const {
+        corners_from_index(c / ECARD, cc);
+        edges_from_index(c % ECARD, cc);
+    }
+
+    auto is_solved(const CubieCube& cc) const {
         for (auto c : corners) {
-            corner_positions[c] = 1;
+            if (cc.cp[c] != c) return false;
+            if (cc.co[c] != 0) return false;
         }
         for (auto e : edges) {
-            edge_positions[e] = 1;
+            if (cc.ep[e] != e) return false;
+            if (cc.eo[e] != 0) return false;
         }
+        return true;
+    }
 
-        auto c_id = layout_index(corner_positions, nc);
-        auto e_id = layout_index(edge_positions, ne);
+    unsigned estimate(const CubieCube& cc) const {
+        return ptable.estimate(index(cc));
+    }
+
+    std::string id() const {
+        CubieCube cc;
+        Layout<Cube333::NC, NC> lc (cc.cp, corners);
+        Layout<Cube333::NE, NE> le (cc.ep, edges);
+
+        auto c_id = lc.index();
+        auto e_id = le.index();
 
         // Block ID is of the form: ncCcid_neEeid
         // For example the DLB 2x2x2 has ID: 1C7_3E217
-        return std::to_string(nc) + "C" + std::to_string(c_id) + "_" +
-               std::to_string(ne) + "E" + std::to_string(e_id);
+        return std::to_string(NC) + "C" + std::to_string(c_id) + "_" +
+               std::to_string(NE) + "E" + std::to_string(e_id);
     }
-
-    bool c_contains(const Cubie &c) const {
-        return (std::find(corners.begin(), corners.end(), c) !=
-                std::end(corners));
-    }
-
-    bool e_contains(const Cubie &e) const {
-        return (std::find(edges.begin(), edges.end(), e) != std::end(edges));
-    }
-
-    CoordinateBlockCube to_coordinate_block_cube(const CubieCube &cc) {
-        // Returns the coordinate representation
-        // of the block state in the input CubieCube
-
-        CoordinateBlockCube cbc;
-        unsigned k = 0;
-        for (Cubie c = ULF; c <= DLB; ++c) {
-            if (c_contains(cc.cp[c])) {
-                assert(k < nc);
-                assert(c < NC);
-                cl[c] = 1;
-                cp[k] = cc.cp[c];
-                co[k] = cc.co[c];
-                ++k;
-            } else {
-                cl[c] = 0;
-            }
-        }
-
-        k = 0;
-        for (Cubie e = UF; e <= DL; ++e) {
-            if (e_contains(cc.ep[e])) {
-                assert(k < ne);
-                assert(e < NE);
-                el[e] = 1;
-                ep[k] = cc.ep[e];
-                eo[k] = cc.eo[e];
-                k++;
-            } else {
-                el[e] = 0;
-            }
-        }
-
-        if constexpr (nc > 0) {
-            cbc.ccl = layout_index(cl, nc);
-            cbc.ccp = permutation_index(cp);
-            cbc.cco = co_index(co);
-        };
-        if constexpr (ne > 0) {
-            cbc.cel = layout_index(el, ne);
-            cbc.cep = permutation_index(ep);
-            cbc.ceo = eo_index(eo);
-        };
-
-        return cbc;
-    }
-
-    CubieCube to_cubie_cube(const CoordinateBlockCube &cbc) {
-        // Takes in a CoordinateBlockCube and returns the corresponding
-        // CubieCube. All pieces that do not belong to the block are set to
-        // default inconsistent values:
-        // 8 for CP, 12 for EP, 2 for EO, 3 for CO
-        // This means that the resulting CubieCube cannot be used as a
-        // right multiplicator
-
-        CubieCube cc;
-        unsigned k;
-        if constexpr (nc > 0) {
-            layout_from_index(cbc.ccl, cl, nc);
-            permutation_from_index(cbc.ccp, cp);
-            co_from_index(cbc.cco, co);
-            k = 0;
-            for (Cubie i = ULF; i <= DLB; ++i) {
-                assert(k <= nc);
-                if ((cl[i] == 1) && (k < nc)) {
-                    cc.cp[i] = corners[cp[k]];
-                    cc.co[i] = co[k];
-                    ++k;
-                } else {
-                    cc.cp[i] = NONE_C;
-                    cc.co[i] = 3;
-                }
-            }
-        };
-
-        if constexpr (ne > 0) {
-            layout_from_index(cbc.cel, el, ne);
-            permutation_from_index(cbc.cep, ep);
-            eo_from_index(cbc.ceo, eo);
-
-            k = 0;
-            for (Cubie i = 0; i < NE; i++) {
-                assert(k <= ne);
-                if ((el[i] == 1) && (k < ne)) {
-                    cc.ep[i] = edges[ep[k]];
-                    cc.eo[i] = eo[k];
-                    k++;
-                } else {
-                    cc.ep[i] = NONE_E;
-                    cc.eo[i] = 2;
-                }
-            }
-        };
-        return cc;
-    }
-
-    unsigned index(const CoordinateBlockCube &cbc) const {
-        unsigned ci = cbc.ccl * n_cp * n_co + (cbc.ccp * n_co + cbc.cco);
-        unsigned ei = cbc.cel * n_ep * n_eo + (cbc.cep * n_eo + cbc.ceo);
-        return ei * n_cs + ci;
-    }
-
-    CoordinateBlockCube to_coordinate_block_cube(const unsigned &coord) const {
-        unsigned ci = coord % n_cs;
-        unsigned ccl = ci / (n_cp * n_co);
-        unsigned ccp = (ci % (n_cp * n_co)) / n_co,
-                 cco = (ci % (n_cp * n_co)) % n_co;
-        unsigned ei = coord / n_cs;
-        unsigned cel = ei / (n_ep * n_eo);
-        unsigned cep = (ei % (n_ep * n_eo)) / n_eo,
-                 ceo = (ei % (n_ep * n_eo)) % n_eo;
-        return CoordinateBlockCube(ccl, cel, ccp, cep, cco, ceo);
-    }
-
-    auto get_indexer() const {
-        return [this](const CoordinateBlockCube &cbc) { return index(cbc); };
-    }
-
-    auto get_from_index() const {
-        return [this](const unsigned &coord) {
-            return to_coordinate_block_cube(coord);
-        };
-    }
-
-    bool is_solved(const CoordinateBlockCube &cbc) { return cbc == solved; }
-
-    auto get_is_solved() {
-        return [this](const CoordinateBlockCube &cbc) { return cbc == solved; };
-    }
-
-    CoordinateBlockCube get_scrambled_cbc(const Algorithm &scramble) {
-        return to_coordinate_block_cube(CubieCube(scramble));
-    }
-
-    CoordinateBlockCube get_solved_cbc() const { return solved; }
-
-    void show() const {
-        std::cout << "Block<" << nc << ", " << ne << ">";
-        std::cout << " \"" << name << "\"";
-        std::cout << "\n   Corners: ";
-        print_array(corners);
-        std::cout << "   Edges: ";
-        print_array(edges);
-    };
 };
+
+template<typename... Blocks>
+struct BlockSolver {
+    std::tuple<Blocks...> blocks;
+    const std::vector<unsigned> rotations;
+
+    std::string label = "";
+    bool niss = false;
+    unsigned slackness = 0;
+    unsigned max_depth = 30;
+
+    BlockSolver(const std::vector<unsigned> &r, Blocks... b) : rotations{r}, blocks{b...} {}
+    BlockSolver(Blocks... b) : rotations{0}, blocks{b...} {}
+
+    void set_parameters(std::string l, bool n, unsigned s, unsigned m) {
+        label = l;
+        niss = n;
+        slackness = s;
+        max_depth = m;
+    }
+
+    unsigned estimate(const CubieCube& cc) const {
+        return std::apply(
+            [&](const auto&... block) {
+                return std::max({block.estimate(cc)...});
+            },
+            blocks
+        );
+    }
+
+    bool is_solved(const CubieCube& cc) const {
+        return std::apply(
+            [&](const auto&... block){
+                return (... && block.is_solved(cc));
+            }, blocks
+        );
+    }
+
+    Solutions<CubieCube, Move> rotate(const Solutions<CubieCube, Move>& nodes) const {
+        Solutions<CubieCube, Move> ret;
+
+        unsigned step;
+        if (nodes.back()->is_root()) step = 0;
+        else step = nodes.back()->step + 1;
+
+        for (auto node : nodes) {
+            for (unsigned r : rotations){
+                ret.emplace_back(new Node(
+                    node->state.get_conjugate(r), node->depth,
+                    node->shared_from_this(), node->inverse,
+                    Move::NONE, sym_combine(node->sym, r), step)
+                );
+
+                if (niss) {
+                    ret.emplace_back(new Node(
+                        node->state.get_inverse().get_conjugate(r), node->depth,
+                        node->shared_from_this(), !node->inverse,
+                        Move::NONE, sym_combine(node->sym, r), step)
+                    );
+                }
+            }
+        }
+        return ret;
+    }
+
+    auto solve(const Solutions<CubieCube, Move> &roots) const {
+
+        return IDAstar<false, CubieCube, Move>(rotate(roots),
+            [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
+            [&](const CubieCube &cc) -> bool {return is_solved(cc);},
+            expand, max_depth, slackness);
+    }
+};
+
+template<typename... Solvers>
+auto make_multistep_solver(Solvers... solvers) {
+    return MultiStep<CubieCube, Move, Solvers...>(solvers...);
+}
+
+template<typename EdgeSolver>
+struct L3CSolver {
+
+    static constexpr unsigned CPCARD = Permutation<Cube333::NC>::CARD;
+    static constexpr unsigned COCARD = Orientation<Cube333::NC, 3>::CARD / 3;
+    static constexpr unsigned CARD = CPCARD * COCARD;
+    EdgeSolver edge_solver;
+    PruningTable<CARD> ptable;
+    fs::path ptable_path = ptable_dir / "corners_to_l3c";
+
+    std::string label = "";
+    bool niss = false;
+    unsigned slackness = 0;
+    unsigned max_depth = 30;
+
+    L3CSolver(const EdgeSolver& es) : edge_solver{es} {
+        auto cycle = [](const std::vector<unsigned> pieces, CubieCube& cc) {
+            std::swap(cc.cp[pieces[0]], cc.cp[pieces[1]]);
+            std::swap(cc.cp[pieces[0]], cc.cp[pieces[2]]);
+        };
+
+        if (!ptable.load(ptable_path)){
+            ptable.reset();
+            ptable.set(index(CubieCube()), 0); // set solved state to 0
+            unsigned counter = 1;
+            for (unsigned c = 0; c < Layout<5, 3>::CARD; ++c) {
+                const std::vector<unsigned> l5c {ULF, URF, URB, ULB, DRF};
+                const Layout<5, 3> l(c);
+                std::vector<unsigned> pieces;
+                for (unsigned i = 0; i < 5; ++i) {
+                    if (l[i] == 1)  pieces.push_back(l5c[i]);
+                }
+                CubieCube cc;
+                for (unsigned _ : {0, 1}){  // cycle the three corners twice
+                    cycle(pieces, cc);
+                    for (unsigned o1 = 0; o1 < 3; ++o1){ // loop through every possible orientation
+                        for (unsigned o2 = 0; o2 < 3; ++o2){
+                            cc.co[pieces[0]] = o1;
+                            cc.co[pieces[1]] = o2;
+                            cc.co[pieces[2]] = (6 - o1 - o2) % 3;
+                            ptable.set(index(cc), 0);
+                            ++counter;
+                        }
+                    }
+                }
+            }
+
+            ptable.template generate<CubieCube, true>(
+                [this](const CubieCube& cc){return index(cc);},
+                [this](const unsigned &c, CubieCube& cc){from_index(c, cc);},
+                HTM::moves, 3, 10, counter // 180 3-corner cycles + the solved state are set to depth zero
+            );
+            ptable.write(ptable_path);
+        }
+    }
+
+    void set_parameters(std::string l, bool n, unsigned s, unsigned m) {
+        label = l;
+        niss = n;
+        slackness = s;
+        max_depth = m;
+    }
+
+    unsigned index(const CubieCube& cc) const{
+        return cc.cp.index() * COCARD + cc.co.index(true);
+    }
+
+    void from_index(const unsigned& c, CubieCube& cc) const {
+        cc.cp.set_from_index(c / COCARD);
+        cc.co.set_from_index(c % COCARD, true);
+    }
+
+    unsigned estimate(const CubieCube& cc) const {
+        return std::max(edge_solver.estimate(cc), ptable.estimate(index(cc)));
+    }
+
+    bool is_solved(const CubieCube& cc) const {
+        return edge_solver.is_solved(cc) && (ptable[index(cc)] == 0);
+    }
+
+    Solutions<CubieCube, Move> solve(const Solutions<CubieCube, Move>& roots,
+                    const unsigned max_depth = 30,
+                    const unsigned slackness = 0) const {
+        Solutions<CubieCube, Move> nodes;
+        for (auto node : roots) {
+            // increase step by one
+            nodes.emplace_back(new Node(
+                node->state, node->depth,
+                node->shared_from_this(), node->inverse,
+                Move::NONE, node->sym, node->step + 1)
+            );
+        }
+
+        return IDAstar<false, CubieCube, Move>(nodes,
+            [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
+            [&](const CubieCube &cc) -> bool {return is_solved(cc);},
+            expand, max_depth, 0); // 0 slackness allowed because this step is final
+    }
+};
+
+namespace solvers {
+
+using B222 = BlockSolver<Block<1, 3>>;
+using F2LM1 = BlockSolver<Block<1, 3>, Block<2, 4>>;
+using EDGES = BlockSolver<Block<1, 3>, Block<2, 4>, Block<0, 4>>;
+using L3C = L3CSolver<EDGES>;
+using BLOX = MultiStep<CubieCube, Move, B222, F2LM1, L3C>;
+
+B222 make_222_block_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
+BLOX make_block_l3c_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
+
+} // namespace solvers
