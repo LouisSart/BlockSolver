@@ -13,16 +13,18 @@ int main (int argc, const char* argv[]){
 
     if (strcmp(argv[1], "l3c") == 0) {
 
-        // auto roots = solvers::make_222_roots(Cube333::CubieCube(scramble));
-        // show(solvers::three_step_l3c_solver.solve(roots, max_depth, slackness));
+        auto solver = solvers::make_block_l3c_solver(true, slackness, max_depth);
+        auto solutions = solver.solve<false>(make_root(Cube333::CubieCube(scramble)));
+        solver.show(solutions);
 
     } else if (strcmp(argv[1], "222") == 0) {
+
         auto solver = solvers::make_222_block_solver(true, slackness, max_depth);
         auto solutions = solver.solve(make_root(Cube333::CubieCube(scramble)));
         solutions.sort_by_depth();
-        solutions.show()
-;    } else {
-        print("Invalid or no argument");
-    };
+        solutions.show();
+
+    } else { print("Invalid or no argument"); }
+
     return 0;
 }

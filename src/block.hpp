@@ -317,23 +317,13 @@ struct L3CSolver {
 
 namespace solvers {
 
-
-// extern const Block<1, 3> b222;
-// extern const Block<2, 4> f2lm1;
-// extern const Block<0, 4> top_cross;
 using B222 = BlockSolver<Block<1, 3>>;
 using F2LM1 = BlockSolver<Block<1, 3>, Block<2, 4>>;
 using EDGES = BlockSolver<Block<1, 3>, Block<2, 4>, Block<0, 4>>;
 using L3C = L3CSolver<EDGES>;
+using BLOX = MultiStep<CubieCube, Move, B222, F2LM1, L3C>;
 
 B222 make_222_block_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
-// extern const B222 b222_solver;
-// extern const F2LM1 f2lm1_solver;
-// extern const EDGES edge_solver;
-// extern const L3C l3c_solver;
-// extern const MultiStep<CubieCube, Move, B222, F2LM1, L3C> three_step_l3c_solver;
-
-// extern const std::vector<unsigned> b222_rotations;
-// extern const std::vector<unsigned> b222_to_f2lm1_rotations;
+BLOX make_block_l3c_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
 
 } // namespace solvers
