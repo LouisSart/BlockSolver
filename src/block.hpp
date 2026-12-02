@@ -150,8 +150,9 @@ struct BlockSolver {
     BlockSolver(const std::vector<unsigned> &r, Blocks... b) : rotations{r}, blocks{b...} {}
     BlockSolver(Blocks... b) : rotations{0}, blocks{b...} {}
 
-    void set_parameters(bool n, unsigned s, unsigned m) {
-        niss = s;
+    void set_parameters(std::string l, bool n, unsigned s, unsigned m) {
+        label = l;
+        niss = n;
         slackness = s;
         max_depth = m;
     }

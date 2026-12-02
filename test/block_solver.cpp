@@ -27,7 +27,6 @@ void test_block_solves() {
 
     Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
     BlockSolver cross_solver{cross};
-    cross_solver.label = "Cross";
 
     assert(cross_solver.estimate(cc) == 4);
     cc.apply(B3);
@@ -44,12 +43,15 @@ void test_block_solves() {
 
     Block<1, 1> first_pair({DLB}, {LB}, "first pair");
     BlockSolver xcross_solver(cross, first_pair);
-    xcross_solver.label = "First pair";
-    xcross_solver.niss = true;
+    cross_solver.set_parameters("Cross", true, 1, 6);
+    xcross_solver.set_parameters("first pair", true, 0, 9);
+
     root = Cube333::make_root(CubieCube("R' U' F B2 L2 B2 L' R2 B2 R' U2 R' F R B D' L R F' U2 F2 D2 U' R' U' F"));
     auto inspection = make_multistep_solver(cross_solver, xcross_solver);
     solutions = inspection.solve(root);
     inspection.show(solutions);
+    assert(solutions.size() == 1);
+    assert(solutions[0]->depth == 9);
 }
 
 int main (){

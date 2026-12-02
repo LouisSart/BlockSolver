@@ -15,7 +15,7 @@ B222 make_222_block_solver(const bool& niss, const unsigned& slackness, const un
         symmetry_index(0,3,1,0),
     };
     B222 b222_solver{b222_rotations, b222};
-    b222_solver.set_parameters(niss, slackness, max_depth);
+    b222_solver.set_parameters("", niss, slackness, max_depth);
 
     return b222_solver;
 }
