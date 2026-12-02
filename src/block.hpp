@@ -225,6 +225,11 @@ struct L3CSolver {
     PruningTable<CARD> ptable;
     fs::path ptable_path = ptable_dir / "corners_to_l3c";
 
+    std::string label = "";
+    bool niss = false;
+    unsigned slackness = 0;
+    unsigned max_depth = 30;
+
     L3CSolver(const EdgeSolver& es) : edge_solver{es} {
         auto cycle = [](const std::vector<unsigned> pieces, CubieCube& cc) {
             std::swap(cc.cp[pieces[0]], cc.cp[pieces[1]]);
@@ -264,7 +269,13 @@ struct L3CSolver {
             );
             ptable.write(ptable_path);
         }
+    }
 
+    void set_parameters(std::string l, bool n, unsigned s, unsigned m) {
+        label = l;
+        niss = n;
+        slackness = s;
+        max_depth = m;
     }
 
     unsigned index(const CubieCube& cc) const{
@@ -287,7 +298,17 @@ struct L3CSolver {
     Solutions<CubieCube, Move> solve(const Solutions<CubieCube, Move>& roots,
                     const unsigned max_depth = 30,
                     const unsigned slackness = 0) const {
-        return IDAstar<false, CubieCube, Move>(roots,
+        Solutions<CubieCube, Move> nodes;
+        for (auto node : roots) {
+            // increase step by one
+            nodes.emplace_back(new Node(
+                node->state, node->depth,
+                node->shared_from_this(), node->inverse,
+                Move::NONE, node->sym, node->step + 1)
+            );
+        }
+
+        return IDAstar<false, CubieCube, Move>(nodes,
             [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
             [&](const CubieCube &cc) -> bool {return is_solved(cc);},
             expand, max_depth, 0); // 0 slackness allowed because this step is final
