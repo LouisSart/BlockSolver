@@ -71,9 +71,9 @@ BLOX make_block_l3c_solver(const bool& niss, const unsigned& slackness, const un
     F2LM1 f2lm1_solver{b222_to_f2lm1_rotations, b222, f2lm1};
     f2lm1_solver.set_parameters("F2L-1", niss, slackness, max_depth);
     EDGES edge_solver{b222, f2lm1, top_cross};
-    edge_solver.set_parameters("", niss, slackness, max_depth);
+    edge_solver.set_parameters("", false, slackness, max_depth); // no niss on l3c as last step
     L3C l3c_solver{edge_solver};
-    l3c_solver.set_parameters("L3C", false, 0, max_depth); // no niss or slackness on l3c as last step
+    l3c_solver.set_parameters("L3C", false, 0, max_depth); // no niss on l3c as last step
     BLOX three_step_l3c_solver = make_multistep_solver(b222_solver, f2lm1_solver, l3c_solver);
 
     return  three_step_l3c_solver;
