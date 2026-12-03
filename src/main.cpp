@@ -24,6 +24,13 @@ int main (int argc, const char* argv[]){
         solutions.sort_by_depth();
         solutions.show();
 
+    } else if (strcmp(argv[1], "223") == 0) {
+
+        auto solver = solvers::make_223_block_solver(true, slackness, max_depth);
+        auto solutions = solver.solve(make_root(Cube333::CubieCube(scramble)));
+        solutions.sort_by_depth();
+        solutions.show();
+
     } else { print("Invalid or no argument"); }
 
     return 0;

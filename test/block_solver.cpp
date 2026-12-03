@@ -41,21 +41,32 @@ void test_block_solves() {
     auto solutions = cross_solver.solve({root});
     assert(solutions.back()->depth == 4);
 
+    Block<2, 3> block1({DLB, DLF}, {DL, LF, LB}, "LD_123");
+    Block<2, 3> block2({DLB, DLF}, {DL, DF, DB}, "DL_123");
+
+    BlockSolver b223_solver{block1, block2};
+    solutions = b223_solver.solve(Cube333::make_root(CubieCube::random_state()));
+}
+
+void test_multistep(){
+    Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
+    BlockSolver cross_solver{cross};
     Block<1, 1> first_pair({DLB}, {LB}, "first pair");
     BlockSolver xcross_solver(cross, first_pair);
     cross_solver.set_parameters("Cross", true, 1, 6);
     xcross_solver.set_parameters("first pair", true, 0, 9);
 
-    root = Cube333::make_root(CubieCube("R' U' F B2 L2 B2 L' R2 B2 R' U2 R' F R B D' L R F' U2 F2 D2 U' R' U' F"));
+    auto root = Cube333::make_root(CubieCube("R' U' F B2 L2 B2 L' R2 B2 R' U2 R' F R B D' L R F' U2 F2 D2 U' R' U' F"));
     auto inspection = make_multistep_solver(cross_solver, xcross_solver);
-    solutions = inspection.solve(root);
+    auto solutions = inspection.solve(root);
     inspection.show(solutions);
     assert(solutions.size() == 1);
     assert(solutions[0]->depth == 9);
 }
 
-int main (){
+int main(){
     test_partial();
     test_block_solves();
+    test_multistep();
 	return 0;
 }

@@ -20,6 +20,22 @@ B222 make_222_block_solver(const bool& niss, const unsigned& slackness, const un
     return b222_solver;
 }
 
+B223 make_223_block_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth) {
+    static const Block<2, 3> block1({DLB, DLF}, {DL, LF, LB}, "LD_123");
+    static const Block<2, 3> block2({DLB, DLF}, {DL, DF, DB}, "DL_123");
+    static const std::vector<unsigned> b223_rotations = std::vector{
+        symmetry_index(0,0,0,0), symmetry_index(2,0,0,0), symmetry_index(0,0,1,0),
+        symmetry_index(0,1,0,0), symmetry_index(2,1,0,0), symmetry_index(0,1,1,0),
+        symmetry_index(0,2,0,0), symmetry_index(2,2,0,0), symmetry_index(0,2,1,0),
+        symmetry_index(0,3,0,0), symmetry_index(2,3,0,0), symmetry_index(0,3,1,0)
+    };
+
+    BlockSolver b223_solver{block1, block2};
+    b223_solver.set_parameters("223", niss, slackness, max_depth);
+
+    return b223_solver;
+}
+
 BLOX make_block_l3c_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth){
     static const Block<1, 3> b222({DLB}, {DL, DB, LB}, "222");
     static const Block<2, 4> f2lm1({DLF, DRB}, {LF, DF, DR, RB}, "222_to_f2l-1");
