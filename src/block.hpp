@@ -298,17 +298,7 @@ struct L3CSolver {
     Solutions<CubieCube, Move> solve(const Solutions<CubieCube, Move>& roots,
                     const unsigned max_depth = 30,
                     const unsigned slackness = 0) const {
-        Solutions<CubieCube, Move> nodes;
-        for (auto node : roots) {
-            // increase step by one
-            nodes.emplace_back(new Node(
-                node->state, node->depth,
-                node->shared_from_this(), node->inverse,
-                Move::NONE, node->sym, node->step + 1)
-            );
-        }
-
-        return IDAstar<false, CubieCube, Move>(nodes,
+        return IDAstar<false, CubieCube, Move>(edge_solver.rotate(roots),
             [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
             [&](const CubieCube &cc) -> bool {return is_solved(cc);},
             expand, max_depth, 0); // 0 slackness allowed because this step is final
@@ -326,6 +316,7 @@ using BLOX = MultiStep<CubieCube, Move, B222, F2LM1, L3C>;
 
 B222 make_222_block_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
 B223 make_223_block_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
+L3C make_l3c_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
 BLOX make_block_l3c_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
 
 } // namespace solvers
