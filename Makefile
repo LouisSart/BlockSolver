@@ -11,11 +11,18 @@ epic: $(OBJ_DIR)/block.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o obj/main.o -o $(OBJ_DIR)/epic
 
 block_test: $(OBJ_DIR)/block.o | obj
-	$(CXX) $(STD) $(OPT) $(INC) -c test/block_solver.cpp -o $(OBJ_DIR)/block_test.o
+	$(CXX) $(STD) $(OPT) $(INC) -c test/block_test.cpp -o $(OBJ_DIR)/block_test.o
 	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o obj/block_test.o -o $(OBJ_DIR)/block_test
+
+two_gen_test: $(OBJ_DIR)/two_gen.o | obj
+	$(CXX) $(STD) $(OPT) $(INC) -c test/two_gen_test.cpp -o $(OBJ_DIR)/two_gen_test.o
+	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/two_gen.o obj/two_gen_test.o -o $(OBJ_DIR)/two_gen_test
 
 $(OBJ_DIR)/block.o: $(EPICUBE_DIR)/obj/333.o src/block.cpp src/block.hpp | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c src/block.cpp -o $(OBJ_DIR)/block.o
+
+$(OBJ_DIR)/two_gen.o: $(EPICUBE_DIR)/obj/333.o src/two_gen.cpp src/two_gen.hpp | obj
+	$(CXX) $(STD) $(OPT) $(INC) -c src/two_gen.cpp -o $(OBJ_DIR)/two_gen.o
 
 $(EPICUBE_DIR)/obj/333.o: $(EPICUBE_DIR)/333/333.cpp $(EPICUBE_DIR)/lib/* | obj
 	$(MAKE) obj/333.o -C $(EPICUBE_DIR)
