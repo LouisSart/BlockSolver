@@ -5,6 +5,7 @@
 #include <map>         // std::map
 #include <queue>       // std::deque
 
+#include "epic.hpp" // program name and table dir
 #include "../extern/EpiCube/333/cubie_cube.hpp"
 #include "../extern/EpiCube/lib/pruning_table.hpp"
 #include "../extern/EpiCube/lib/search.hpp"

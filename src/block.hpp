@@ -1,15 +1,12 @@
 #include <algorithm> // std::find
 #include <limits> // std::numeric_limits
+#include "epic.hpp" // program name and table dir
 #include "../extern/EpiCube/333/cubie_cube.hpp"
 #include "../extern/EpiCube/lib/pruning_table.hpp"
 #include "../extern/EpiCube/lib/search.hpp"
 #include "../extern/EpiCube/333/symmetry.hpp"
 
 using namespace Cube333;
-
-static fs::path program_name = "epic";
-static fs::path data_dir = app_data_directory() / program_name;
-static fs::path ptable_dir = data_dir / "ptables";
 
 template<unsigned NC, unsigned NE>
 struct Block {

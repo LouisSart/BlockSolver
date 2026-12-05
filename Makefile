@@ -18,10 +18,10 @@ two_gen_test: $(OBJ_DIR)/two_gen.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c test/two_gen_test.cpp -o $(OBJ_DIR)/two_gen_test.o
 	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/two_gen.o obj/two_gen_test.o -o $(OBJ_DIR)/two_gen_test
 
-$(OBJ_DIR)/block.o: $(EPICUBE_DIR)/obj/333.o src/block.cpp src/block.hpp | obj
+$(OBJ_DIR)/block.o: $(EPICUBE_DIR)/obj/333.o src/block.cpp src/block.hpp src/epic.hpp | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c src/block.cpp -o $(OBJ_DIR)/block.o
 
-$(OBJ_DIR)/two_gen.o: $(EPICUBE_DIR)/obj/333.o src/two_gen.cpp src/two_gen.hpp | obj
+$(OBJ_DIR)/two_gen.o: $(EPICUBE_DIR)/obj/333.o src/two_gen.cpp src/two_gen.hpp src/epic.hpp | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c src/two_gen.cpp -o $(OBJ_DIR)/two_gen.o
 
 $(EPICUBE_DIR)/obj/333.o: $(EPICUBE_DIR)/333/333.cpp $(EPICUBE_DIR)/lib/* | obj
