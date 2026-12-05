@@ -9,26 +9,25 @@ void pairing_test() {
         two_gen::Pairing value = two_gen::get_pairing(cube, key);
         assert(value == key);
     }
-}  // namespace )
+}
 
 void two_gen_index_test() {
+    two_gen::TwoGenFinish solver;
+
     CubieCube cube;
     for (unsigned k = 0; k < 105; ++k) {
         cube.apply(make_sequence("R U"));
     }
 
-    assert(two_gen::index(cube) == 0);
-}
+    assert(solver.index(cube) == 0);
 
-// void corner_index_test() {
-//     two_gen::make_corner_index_table();
-//     for (unsigned k : two_gen::corner_index_table) {
-//         assert(k < 40320);
-//     }
-//     std::set<unsigned> check_duplicates{two_gen::corner_index_table.begin(),
-//                                         two_gen::corner_index_table.end()};
-//     assert(check_duplicates.size() == 120);
-// }
+    for (unsigned k : solver.corner_index_table) {
+        assert(k < 40320);
+    }
+    std::set<unsigned> check_duplicates{solver.corner_index_table.begin(),
+                                        solver.corner_index_table.end()};
+    assert(check_duplicates.size() == 120);
+}
 
 // void two_gen_finish_test() {
 //     two_gen::load_tables();
@@ -86,7 +85,6 @@ void two_gen_index_test() {
 int main() {
     pairing_test();
     two_gen_index_test();
-    // corner_index_test();
     // two_gen_finish_test();
     // two_gen_reduction_index_test();
     // two_gen_reduction_solve_test();

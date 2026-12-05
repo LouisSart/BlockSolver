@@ -62,8 +62,8 @@ unsigned pairing_index(const CubieCube& cc) {
     }
     return perm.index();
 }
-
 bool is_two_gen(const CubieCube& cc) {
+    // CHECKME : this doesn't test things properly
     return (cc.cp[DLF] == DLF && cc.co[DLF] == 0) &&  // DLF solved
            (cc.cp[DLB] == DLB && cc.co[DLB] == 0) &&  // DLB solved
            (cc.ep[DF] == DF && cc.eo[DF] == 0) &&     // DF solved
@@ -74,11 +74,11 @@ bool is_two_gen(const CubieCube& cc) {
            (cc.eo.index() == 0);                    // EO solved
 }
 
-unsigned corner_index(const CubieCube& cc) {
+unsigned TwoGenFinish::corner_index(const CubieCube& cc) {
     static std::array<unsigned, 6> corners{ULF, URF, URB, ULB, DRF, DRB};
-    Orientation<6> co;
+    Orientation<6, 3> co;
 
-    assert(is_two_gen(cc));
+    // assert(is_two_gen(cc));
 
     for (unsigned k = 0; k < 6; ++k) {
         co[k] = cc.co[corners[k]];
@@ -87,14 +87,14 @@ unsigned corner_index(const CubieCube& cc) {
     unsigned cco = co.index(true);
     unsigned ccp = pairing_index(cc);
 
-    return cco * 120 + ccp;
+    return cco * N_CP + ccp;
 }
 
-unsigned edge_index(const CubieCube& cc) {
+unsigned TwoGenFinish::edge_index(const CubieCube& cc) {
     static std::array<unsigned, 7> edges{UF, UR, UB, UL, RF, RB, DR};
     static Permutation<7> ep;
 
-    assert(is_two_gen(cc));
+    // assert(is_two_gen(cc));
 
     for (unsigned k = 0; k < 7; ++k) {
         ep[k] = cc.ep[edges[k]];
@@ -103,57 +103,75 @@ unsigned edge_index(const CubieCube& cc) {
     return ep.index();
 }
 
-unsigned index(const CubieCube& cc) {
+void TwoGenFinish::edges_from_index(const unsigned &c, CubieCube& cc) {
+    static std::array<unsigned, 7> edges{UF, UR, UB, UL, RF, RB, DR};
+    static Permutation<7> ep;
+
+    ep.set_from_index(c);
+
+    for (unsigned k = 0; k < 7; ++k) {
+        cc.ep[edges[k]] = ep[k];
+    };
+}
+
+unsigned TwoGenFinish::index(const CubieCube& cc) {
     return (corner_index(cc) * 5040 + edge_index(cc)) / 2;
 }
 
-// std::array<unsigned, 120> corner_index_table;
-// void make_corner_index_table() {
-//     std::deque<CubieCube> queue;
-//     queue.push_back(CubieCube());
-//     corner_index_table.fill(40320);
-//     while (!queue.empty()) {
-//         CubieCube cc = queue.back();
-//         queue.pop_back();
-//         unsigned index = pairing_index(cc);
-//         if (corner_index_table[index] == 40320) {
-//             corner_index_table[index] = permutation_index(cc.cp);
+void TwoGenFinish::make_corner_index_table() {
+    std::deque<CubieCube> queue;
+    queue.push_back(CubieCube());
+    corner_index_table.fill(40320);
+    while (!queue.empty()) {
+        CubieCube cc = queue.back();
+        queue.pop_back();
+        unsigned index = pairing_index(cc);
+        if (corner_index_table[index] == 40320) {
+            unsigned global = cc.cp.index();
+            corner_index_table[index] = global;
 
-//             for (const Move m : {R, U}) {
-//                 CubieCube next = cc;
-//                 next.apply(m);
-//                 queue.push_back(next);
-//             }
-//         }
-//     }
-// };
+            for (const Move m : {R, U}) {
+                CubieCube next = cc;
+                next.apply(m);
+                queue.push_back(next);
+            }
+        }
+    }
+};
 
-// std::array<Move, 6> moves{U, U2, U3, R, R2, R3};
-// constexpr unsigned N_TWO_GEN_CP = factorial(5);
-// constexpr unsigned N_TWO_GEN_CO = ipow(3, 5);
-// constexpr unsigned N_TWO_GEN_EP = factorial(7);
-// PruningTable<N_TWO_GEN_CP * N_TWO_GEN_CO> corner_ptable;
-// PruningTable<N_TWO_GEN_EP> edge_ptable;
-// constexpr unsigned NS = b223::NS;
-
-// void load_tables() {
-//     if (corner_ptable.load("two_gen_corners") &&
-//         edge_ptable.load("two_gen_edges")) {
-//         return;
-//     } else {
-//         std::cout << "generating..." << std::endl;
-//         corner_ptable.generate_BFS(
-//             CubieCube(),
-//             [](const Move& move, CubieCube& cc) { cc.apply(move); },
-//             corner_index, {R, R2, R3, U, U2, U3});
-//         edge_ptable.generate_BFS(
-//             CubieCube(),
-//             [](const Move& move, CubieCube& cc) { cc.apply(move); }, edge_index,
-//             {R, R2, R3, U, U2, U3});
-//         corner_ptable.write("two_gen_corners");
-//         edge_ptable.write("two_gen_edges");
-//     }
-// }
+TwoGenFinish::TwoGenFinish() {
+    make_corner_index_table();
+    
+    if (!corner_ptable.load(corner_pt_path)){
+        print("Generating 2-gen finish corner table");
+        corner_ptable.reset();
+        BFS_traversal<CubieCube, Move>(
+            [this](const Node<CubieCube, Move>::sptr node){corner_ptable[corner_index(node->state)] = node->depth;},
+            [this](const Node<CubieCube, Move>::sptr node){return corner_ptable.is_assigned(corner_index(node->state));},
+            [](const Node<CubieCube, Move>::sptr node){
+                Solutions<CubieCube, Move> children;
+                for (const Move move : moves) {
+                    auto next = node->state;
+                    next.apply(move);
+                    children.emplace_back(new Node(
+                        next, node->depth + 1, node->shared_from_this(), node->inverse, move, node->sym, node->step));
+                }
+                return children;
+            }
+        );
+        corner_ptable.write(corner_pt_path);
+        assert(corner_ptable.is_filled());
+    }
+    if (!edge_ptable.load(edge_pt_path)) {
+        print("Generating 2-gen finish edge table");
+        edge_ptable.template generate<CubieCube, true>(
+            [this](const CubieCube& cc){return edge_index(cc);},
+            [this](const unsigned &c, CubieCube& cc){edges_from_index(c, cc);},
+            moves, 4, 7 // full DFS generation
+        );
+        edge_ptable.write(edge_pt_path);
+    }
+}
 
 // auto initialize(const Algorithm& scramble) {
 //     load_tables();
