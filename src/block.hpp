@@ -6,15 +6,15 @@
 #include "../extern/EpiCube/lib/search.hpp"
 #include "../extern/EpiCube/333/symmetry.hpp"
 
-using namespace Cube333;
+using namespace cube333;
 
 template<unsigned NC, unsigned NE>
 struct Block {
-    static constexpr unsigned CLCARD = Layout<Cube333::NC, NC>::CARD;
+    static constexpr unsigned CLCARD = Layout<cube333::NC, NC>::CARD;
     static constexpr unsigned CPCARD = Permutation<NC>::CARD;
     static constexpr unsigned COCARD = Orientation<NC, 3>::CARD;
     static constexpr unsigned CCARD = CLCARD * CPCARD * COCARD;
-    static constexpr unsigned ELCARD = Layout<Cube333::NE, NE>::CARD;
+    static constexpr unsigned ELCARD = Layout<cube333::NE, NE>::CARD;
     static constexpr unsigned EPCARD = Permutation<NE>::CARD;
     static constexpr unsigned EOCARD = Orientation<NE>::CARD;
     static constexpr unsigned ECARD = ELCARD * EPCARD * EOCARD;
@@ -29,8 +29,8 @@ struct Block {
     Block(const std::array<unsigned, NC> &c, const std::array<unsigned, NE> &e, const std::string bname = "", const bool no_build = false) : corners{c}, edges{e} {
         static_assert(ECARD < std::numeric_limits<unsigned>::max() / CCARD); // do not overflow unsigned
         static_assert(CCARD < std::numeric_limits<unsigned>::max() / ECARD); // do not overflow unsigned
-        static_assert(NC < Cube333::NC); // no full corner blocks because of constraints on CO
-        static_assert(NE < Cube333::NE); // no full edge blocks because of constraints on EO
+        static_assert(NC < cube333::NC); // no full corner blocks because of constraints on CO
+        static_assert(NE < cube333::NE); // no full edge blocks because of constraints on EO
 
         if (bname.size() == 0) {
             ptable_path = ptable_dir / id();
@@ -52,7 +52,7 @@ struct Block {
         if constexpr (NC == 0) {
             return 0;
         } else {
-            Layout<Cube333::NC, NC> l(cc.cp, corners);
+            Layout<cube333::NC, NC> l(cc.cp, corners);
             Permutation<NC> p = cc.cp.get_sub_permutation<NC>(corners);
             Orientation<NC, 3> o = cc.co.get_sub_orientation<NC>(l);
             return (l.index() * CPCARD + p.index()) * COCARD + o.index();
@@ -63,7 +63,7 @@ struct Block {
         if constexpr (NE == 0) {
             return 0;
         } else {
-            Layout<Cube333::NE, NE> l(cc.ep, edges);
+            Layout<cube333::NE, NE> l(cc.ep, edges);
             Permutation<NE> p = cc.ep.get_sub_permutation<NE>(edges);
             Orientation<NE> o = cc.eo.get_sub_orientation<NE>(l);
             return (l.index() * EPCARD + p.index()) * EOCARD + o.index();
@@ -80,7 +80,7 @@ struct Block {
             unsigned pi = (c / COCARD) % CPCARD;
             unsigned oi = c % COCARD;
 
-            Layout<Cube333::NC, NC> l(li);
+            Layout<cube333::NC, NC> l(li);
             cc.cp.set_from_partial_index(pi, l, corners);
             cc.co.set_from_partial_index(oi, l);
         }
@@ -92,7 +92,7 @@ struct Block {
             unsigned pi = (c / EOCARD) % EPCARD;
             unsigned oi = c % EOCARD;
 
-            Layout<Cube333::NE, NE> l(li);
+            Layout<cube333::NE, NE> l(li);
             cc.ep.set_from_partial_index(pi, l, edges);
             cc.eo.set_from_partial_index(oi, l);
         }
@@ -121,8 +121,8 @@ struct Block {
 
     std::string id() const {
         CubieCube cc;
-        Layout<Cube333::NC, NC> lc (cc.cp, corners);
-        Layout<Cube333::NE, NE> le (cc.ep, edges);
+        Layout<cube333::NC, NC> lc (cc.cp, corners);
+        Layout<cube333::NE, NE> le (cc.ep, edges);
 
         auto c_id = lc.index();
         auto e_id = le.index();
@@ -203,7 +203,7 @@ struct BlockSolver {
         return IDAstar<false, CubieCube, Move>(rotate(roots),
             [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
             [&](const CubieCube &cc) -> bool {return is_solved(cc);},
-            expand, max_depth, slackness);
+            HTM::moves, max_depth, slackness);
     }
 };
 
@@ -215,8 +215,8 @@ auto make_multistep_solver(Solvers... solvers) {
 template<typename EdgeSolver>
 struct L3CSolver {
 
-    static constexpr unsigned CPCARD = Permutation<Cube333::NC>::CARD;
-    static constexpr unsigned COCARD = Orientation<Cube333::NC, 3>::CARD / 3;
+    static constexpr unsigned CPCARD = Permutation<cube333::NC>::CARD;
+    static constexpr unsigned COCARD = Orientation<cube333::NC, 3>::CARD / 3;
     static constexpr unsigned CARD = CPCARD * COCARD;
     EdgeSolver edge_solver;
     PruningTable<CARD> ptable;
@@ -298,7 +298,7 @@ struct L3CSolver {
         return IDAstar<false, CubieCube, Move>(edge_solver.rotate(roots),
             [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
             [&](const CubieCube &cc) -> bool {return is_solved(cc);},
-            expand, max_depth, 0); // 0 slackness allowed because this step is final
+            HTM::moves, max_depth, 0); // 0 slackness allowed because this step is final
     }
 };
 

@@ -11,7 +11,7 @@
 #include "../extern/EpiCube/lib/search.hpp"
 
 namespace fs = std::filesystem;
-using namespace Cube333;
+using namespace cube333;
 
 namespace two_gen {
 
