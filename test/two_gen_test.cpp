@@ -29,14 +29,16 @@ void two_gen_index_test() {
     assert(check_duplicates.size() == 120);
 }
 
-// void two_gen_finish_test() {
-//     two_gen::load_tables();
-//     auto root = two_gen::initialize("B L B L B L B L B L B L B L B");
+void two_gen_finish_test() {
+    two_gen::TwoGenFinish solver;
+    CubieCube cc(make_sequence("R U R U R U R U R U R U R U R U"));
+    assert(two_gen::is_two_gen(cc));
+    auto root = make_root(cc);
 
-//     auto solutions = two_gen::solve(root, 20, 0);
-//     assert(solutions.size() == 2);
-//     assert(solutions[0]->depth == 15);
-// }
+    auto solutions = solver.solve({root});
+    assert(solutions.size() == 2);
+    assert(solutions[0]->depth == 15);
+}
 
 // void two_gen_reduction_index_test() {
 //     namespace b223 = block_solver_223;
@@ -85,7 +87,7 @@ void two_gen_index_test() {
 int main() {
     pairing_test();
     two_gen_index_test();
-    // two_gen_finish_test();
+    two_gen_finish_test();
     // two_gen_reduction_index_test();
     // two_gen_reduction_solve_test();
     // two_gen_solve_test();

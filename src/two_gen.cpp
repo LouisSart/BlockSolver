@@ -74,8 +74,7 @@ bool is_two_gen(const CubieCube& cc) {
            (cc.eo.index() == 0);                    // EO solved
 }
 
-unsigned TwoGenFinish::corner_index(const CubieCube& cc) {
-    static std::array<unsigned, 6> corners{ULF, URF, URB, ULB, DRF, DRB};
+unsigned TwoGenFinish::corner_index(const CubieCube& cc) const {
     Orientation<6, 3> co;
 
     // assert(is_two_gen(cc));
@@ -90,8 +89,7 @@ unsigned TwoGenFinish::corner_index(const CubieCube& cc) {
     return cco * N_CP + ccp;
 }
 
-unsigned TwoGenFinish::edge_index(const CubieCube& cc) {
-    static std::array<unsigned, 7> edges{UF, UR, UB, UL, RF, RB, DR};
+unsigned TwoGenFinish::edge_index(const CubieCube& cc) const {
     static Permutation<7> ep;
 
     // assert(is_two_gen(cc));
@@ -103,8 +101,7 @@ unsigned TwoGenFinish::edge_index(const CubieCube& cc) {
     return ep.index();
 }
 
-void TwoGenFinish::edges_from_index(const unsigned &c, CubieCube& cc) {
-    static std::array<unsigned, 7> edges{UF, UR, UB, UL, RF, RB, DR};
+void TwoGenFinish::edges_from_index(const unsigned &c, CubieCube& cc) const {
     static Permutation<7> ep;
 
     ep.set_from_index(c);
@@ -148,16 +145,7 @@ TwoGenFinish::TwoGenFinish() {
         BFS_traversal<CubieCube, Move>(
             [this](const Node<CubieCube, Move>::sptr node){corner_ptable[corner_index(node->state)] = node->depth;},
             [this](const Node<CubieCube, Move>::sptr node){return corner_ptable.is_assigned(corner_index(node->state));},
-            [](const Node<CubieCube, Move>::sptr node){
-                Solutions<CubieCube, Move> children;
-                for (const Move move : moves) {
-                    auto next = node->state;
-                    next.apply(move);
-                    children.emplace_back(new Node(
-                        next, node->depth + 1, node->shared_from_this(), node->inverse, move, node->sym, node->step));
-                }
-                return children;
-            }
+            {U, U2, U3, R, R2, R3}
         );
         corner_ptable.write(corner_pt_path);
         assert(corner_ptable.is_filled());
@@ -172,6 +160,23 @@ TwoGenFinish::TwoGenFinish() {
         edge_ptable.write(edge_pt_path);
     }
 }
+
+unsigned TwoGenFinish::estimate(const CubieCube& cc) const {
+    return std::max(corner_ptable[corner_index(cc)], edge_ptable[edge_index(cc)]);
+};
+
+bool TwoGenFinish::is_solved(const CubieCube& cc) const {
+    return estimate(cc) == 0;
+};
+
+Solutions<CubieCube, Move> TwoGenFinish::solve(const Solutions<CubieCube, Move>& roots,
+                const unsigned max_depth,
+                const unsigned slackness) const {
+    return IDAstar<false, CubieCube, Move>(roots,
+        [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
+        [&](const CubieCube &cc) -> bool {return is_solved(cc);},
+        {U, U2, U3, R, R2, R3}, max_depth, 0); // 0 slackness allowed because this step is final
+};
 
 // auto initialize(const Algorithm& scramble) {
 //     load_tables();

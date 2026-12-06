@@ -29,6 +29,9 @@ bool is_two_gen(const CubieCube& cc);
 
 struct TwoGenFinish{
     static constexpr std::array<Move, 6> moves{U, U2, U3, R, R2, R3};
+    static constexpr std::array<unsigned, 7> edges{UF, UR, UB, UL, RF, RB, DR};
+    static constexpr std::array<unsigned, 6> corners{ULF, URF, URB, ULB, DRF, DRB};
+
     static constexpr unsigned N_CP = factorial(5);
     static constexpr unsigned N_CO = ipow(3, 5);
     static constexpr unsigned N_EP = factorial(7);
@@ -45,15 +48,16 @@ struct TwoGenFinish{
     unsigned max_depth = 30;
 
     TwoGenFinish();
-    unsigned corner_index(const CubieCube& cc);
-    unsigned edge_index(const CubieCube& cc);
-    void edges_from_index(const unsigned &c, CubieCube& cc);
+    unsigned corner_index(const CubieCube& cc) const;
+    unsigned edge_index(const CubieCube& cc) const ;
+    void edges_from_index(const unsigned &c, CubieCube& cc) const ;
     unsigned index(const CubieCube& cc);
     void make_corner_index_table();
     void set_parameters(std::string l, bool n, unsigned s, unsigned m);
     unsigned estimate(const CubieCube& cc) const;
     bool is_solved(const CubieCube& cc) const;
     Solutions<CubieCube, Move> rotate(const Solutions<CubieCube, Move>& nodes) const;
-    auto solve(const Solutions<CubieCube, Move> &roots) const;
+    Solutions<CubieCube, Move> solve(
+        const Solutions<CubieCube, Move> &roots, const unsigned max_depth = 30,const unsigned slackness = 0) const;
 };
 }; // namespace two_gen
