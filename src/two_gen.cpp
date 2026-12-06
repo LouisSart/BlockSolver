@@ -161,6 +161,10 @@ TwoGenFinish::TwoGenFinish() {
     }
 }
 
+void TwoGenFinish::set_parameters(unsigned s, unsigned m){
+    slackness = s; max_depth = m;
+}
+
 unsigned TwoGenFinish::estimate(const CubieCube& cc) const {
     return std::max(corner_ptable[corner_index(cc)], edge_ptable[edge_index(cc)]);
 };
@@ -172,6 +176,7 @@ bool TwoGenFinish::is_solved(const CubieCube& cc) const {
 Solutions<CubieCube, Move> TwoGenFinish::solve(const Solutions<CubieCube, Move>& roots,
                 const unsigned max_depth,
                 const unsigned slackness) const {
+    for (auto root : roots) {assert(is_two_gen(root->state));}
     return IDAstar<false, CubieCube, Move>(roots,
         [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
         [&](const CubieCube &cc) -> bool {return is_solved(cc);},

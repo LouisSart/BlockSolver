@@ -43,7 +43,6 @@ struct TwoGenFinish{
     PruningTable<N_EP> edge_ptable;
 
     std::string label = "2-gen finish";
-    bool niss = false;
     unsigned slackness = 0;
     unsigned max_depth = 30;
 
@@ -53,7 +52,7 @@ struct TwoGenFinish{
     void edges_from_index(const unsigned &c, CubieCube& cc) const ;
     unsigned index(const CubieCube& cc);
     void make_corner_index_table();
-    void set_parameters(std::string l, bool n, unsigned s, unsigned m);
+    void set_parameters(unsigned s, unsigned m);
     unsigned estimate(const CubieCube& cc) const;
     bool is_solved(const CubieCube& cc) const;
     Solutions<CubieCube, Move> rotate(const Solutions<CubieCube, Move>& nodes) const;

@@ -6,9 +6,9 @@ INC = -I$(EPICUBE_DIR)/333
 OPT = -O1
 OBJ_DIR = obj
 
-epic: $(OBJ_DIR)/block.o | obj
+epic: $(OBJ_DIR)/block.o $(OBJ_DIR)/two_gen.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c src/main.cpp -o $(OBJ_DIR)/main.o
-	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o obj/main.o -o $(OBJ_DIR)/epic
+	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o $(OBJ_DIR)/two_gen.o obj/main.o -o $(OBJ_DIR)/epic
 
 block_test: $(OBJ_DIR)/block.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c test/block_test.cpp -o $(OBJ_DIR)/block_test.o

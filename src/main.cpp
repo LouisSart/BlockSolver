@@ -1,6 +1,7 @@
 #include "../extern/EpiCube/lib/option.hpp"
 #include "../extern/EpiCube/lib/utils.hpp"
 #include "../src/block.hpp"
+#include "../src/two_gen.hpp"
 #include <cstring>
 
 
@@ -20,6 +21,14 @@ int main (int argc, const char* argv[]){
     } else if (strcmp(argv[1], "l3c") == 0) {
 
         auto solver = solvers::make_l3c_solver(niss, slackness, max_depth);
+        auto solutions = solver.solve(make_root(cube333::CubieCube(scramble)));
+        solutions.sort_by_depth();
+        solutions.show();
+
+    } else if (strcmp(argv[1], "two_gen") == 0) {
+
+        auto solver = two_gen::TwoGenFinish();
+        solver.set_parameters(slackness, max_depth);
         auto solutions = solver.solve(make_root(cube333::CubieCube(scramble)));
         solutions.sort_by_depth();
         solutions.show();
