@@ -56,7 +56,6 @@ struct TwoGenFinish{
     unsigned estimate(const CubieCube& cc) const;
     bool is_solved(const CubieCube& cc) const;
     Solutions<CubieCube, Move> rotate(const Solutions<CubieCube, Move>& nodes) const;
-    Solutions<CubieCube, Move> solve(
-        const Solutions<CubieCube, Move> &roots, const unsigned max_depth = 30,const unsigned slackness = 0) const;
+    Solutions<CubieCube, Move> solve(const Solutions<CubieCube, Move> &roots) const;
 };
 }; // namespace two_gen

@@ -173,14 +173,12 @@ bool TwoGenFinish::is_solved(const CubieCube& cc) const {
     return estimate(cc) == 0;
 };
 
-Solutions<CubieCube, Move> TwoGenFinish::solve(const Solutions<CubieCube, Move>& roots,
-                const unsigned max_depth,
-                const unsigned slackness) const {
+Solutions<CubieCube, Move> TwoGenFinish::solve(const Solutions<CubieCube, Move>& roots) const {
     for (auto root : roots) {assert(is_two_gen(root->state));}
     return IDAstar<false, CubieCube, Move>(roots,
         [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
         [&](const CubieCube &cc) -> bool {return is_solved(cc);},
-        {U, U2, U3, R, R2, R3}, max_depth, 0); // 0 slackness allowed because this step is final
+        {U, U2, U3, R, R2, R3}, max_depth, slackness);
 };
 
 // auto initialize(const Algorithm& scramble) {
