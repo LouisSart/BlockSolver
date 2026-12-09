@@ -137,6 +137,7 @@ void TwoGenFinish::make_corner_index_table() {
 };
 
 TwoGenFinish::TwoGenFinish() {
+    label = "2-gen finish";
     make_corner_index_table();
     
     if (!corner_ptable.load(corner_pt_path)){
@@ -159,10 +160,6 @@ TwoGenFinish::TwoGenFinish() {
         );
         edge_ptable.write(edge_pt_path);
     }
-}
-
-void TwoGenFinish::set_parameters(unsigned s, unsigned m){
-    slackness = s; max_depth = m;
 }
 
 unsigned TwoGenFinish::estimate(const CubieCube& cc) const {

@@ -27,7 +27,7 @@ unsigned pairing_to_index(const std::set<Pair>& pairing);
 unsigned pairing_index(const CubieCube& cc);
 bool is_two_gen(const CubieCube& cc);
 
-struct TwoGenFinish{
+struct TwoGenFinish : BaseSolver {
     static constexpr std::array<Move, 6> moves{U, U2, U3, R, R2, R3};
     static constexpr std::array<unsigned, 7> edges{UF, UR, UB, UL, RF, RB, DR};
     static constexpr std::array<unsigned, 6> corners{ULF, URF, URB, ULB, DRF, DRB};
@@ -42,17 +42,12 @@ struct TwoGenFinish{
     PruningTable<N_CP * N_CO> corner_ptable;
     PruningTable<N_EP> edge_ptable;
 
-    std::string label = "2-gen finish";
-    unsigned slackness = 0;
-    unsigned max_depth = 30;
-
     TwoGenFinish();
     unsigned corner_index(const CubieCube& cc) const;
     unsigned edge_index(const CubieCube& cc) const ;
     void edges_from_index(const unsigned &c, CubieCube& cc) const ;
     unsigned index(const CubieCube& cc);
     void make_corner_index_table();
-    void set_parameters(unsigned s, unsigned m);
     unsigned estimate(const CubieCube& cc) const;
     bool is_solved(const CubieCube& cc) const;
     Solutions<CubieCube, Move> rotate(const Solutions<CubieCube, Move>& nodes) const;

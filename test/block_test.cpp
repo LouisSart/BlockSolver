@@ -51,10 +51,10 @@ void test_block_solves() {
 void test_multistep(){
     Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
     BlockSolver cross_solver{cross};
+    cross_solver.set_parameters("Cross", true, 6, 1);
     Block<1, 1> first_pair({DLB}, {LB}, "first pair");
     BlockSolver xcross_solver(cross, first_pair);
-    cross_solver.set_parameters("Cross", true, 1, 6);
-    xcross_solver.set_parameters("first pair", true, 0, 9);
+    xcross_solver.set_parameters("first pair", true, 9, 0);
 
     auto root = cube333::make_root(CubieCube("R' U' F B2 L2 B2 L' R2 B2 R' U2 R' F R B D' L R F' U2 F2 D2 U' R' U' F"));
     auto inspection = make_multistep_solver(cross_solver, xcross_solver);

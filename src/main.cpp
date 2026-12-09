@@ -14,13 +14,13 @@ int main (int argc, const char* argv[]){
 
     if (strcmp(argv[1], "block_l3c") == 0) {
 
-        auto solver = solvers::make_block_l3c_solver(niss, slackness, max_depth);
+        auto solver = solvers::make_block_l3c_solver(niss, max_depth, slackness);
         auto solutions = solver.solve<false>(make_root(cube333::CubieCube(scramble)));
         solver.show(solutions);
 
     } else if (strcmp(argv[1], "l3c") == 0) {
 
-        auto solver = solvers::make_l3c_solver(niss, slackness, max_depth);
+        auto solver = solvers::make_l3c_solver(niss, max_depth, slackness);
         auto solutions = solver.solve(make_root(cube333::CubieCube(scramble)));
         solutions.sort_by_depth();
         solutions.show();
@@ -28,21 +28,21 @@ int main (int argc, const char* argv[]){
     } else if (strcmp(argv[1], "two_gen") == 0) {
 
         auto solver = two_gen::TwoGenFinish();
-        solver.set_parameters(slackness, max_depth);
+        solver.set_parameters("2-gen finish", false, max_depth, slackness);
         auto solutions = solver.solve(make_root(cube333::CubieCube(scramble)));
         solutions.sort_by_depth();
         solutions.show();
 
     } else if (strcmp(argv[1], "222") == 0) {
 
-        auto solver = solvers::make_222_block_solver(niss, slackness, max_depth);
+        auto solver = solvers::make_222_block_solver(niss, max_depth, slackness);
         auto solutions = solver.solve(make_root(cube333::CubieCube(scramble)));
         solutions.sort_by_depth();
         solutions.show();
 
     } else if (strcmp(argv[1], "223") == 0) {
 
-        auto solver = solvers::make_223_block_solver(niss, slackness, max_depth);
+        auto solver = solvers::make_223_block_solver(niss, max_depth, slackness);
         auto solutions = solver.solve(make_root(cube333::CubieCube(scramble)));
         solutions.sort_by_depth();
         solutions.show();

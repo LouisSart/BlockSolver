@@ -135,24 +135,12 @@ struct Block {
 };
 
 template<typename... Blocks>
-struct BlockSolver {
+struct BlockSolver : BaseSolver {
     std::tuple<Blocks...> blocks;
     const std::vector<unsigned> rotations;
 
-    std::string label = "";
-    bool niss = false;
-    unsigned slackness = 0;
-    unsigned max_depth = 30;
-
-    BlockSolver(const std::vector<unsigned> &r, Blocks... b) : rotations{r}, blocks{b...} {}
+    BlockSolver(const std::vector<unsigned> &r, Blocks... b) : rotations{r}, blocks{b...} { BaseSolver(); }
     BlockSolver(Blocks... b) : rotations{0}, blocks{b...} {}
-
-    void set_parameters(std::string l, bool n, unsigned s, unsigned m) {
-        label = l;
-        niss = n;
-        slackness = s;
-        max_depth = m;
-    }
 
     unsigned estimate(const CubieCube& cc) const {
         return std::apply(
@@ -213,7 +201,7 @@ auto make_multistep_solver(Solvers... solvers) {
 }
 
 template<typename EdgeSolver>
-struct L3CSolver {
+struct L3CSolver : BaseSolver {
 
     static constexpr unsigned CPCARD = Permutation<cube333::NC>::CARD;
     static constexpr unsigned COCARD = Orientation<cube333::NC, 3>::CARD / 3;
@@ -221,11 +209,6 @@ struct L3CSolver {
     EdgeSolver edge_solver;
     PruningTable<CARD> ptable;
     fs::path ptable_path = ptable_dir / "corners_to_l3c";
-
-    std::string label = "";
-    bool niss = false;
-    unsigned slackness = 0;
-    unsigned max_depth = 30;
 
     L3CSolver(const EdgeSolver& es) : edge_solver{es} {
         auto cycle = [](const std::vector<unsigned> pieces, CubieCube& cc) {
@@ -266,13 +249,6 @@ struct L3CSolver {
             );
             ptable.write(ptable_path);
         }
-    }
-
-    void set_parameters(std::string l, bool n, unsigned s, unsigned m) {
-        label = l;
-        niss = n;
-        slackness = s;
-        max_depth = m;
     }
 
     unsigned index(const CubieCube& cc) const{
