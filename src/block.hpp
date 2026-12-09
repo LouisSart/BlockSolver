@@ -1,3 +1,4 @@
+#pragma once
 #include <algorithm> // std::find
 #include <limits> // std::numeric_limits
 #include "epic.hpp" // program name and table dir

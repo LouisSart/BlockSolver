@@ -178,154 +178,70 @@ Solutions<CubieCube, Move> TwoGenFinish::solve(const Solutions<CubieCube, Move>&
         {U, U2, U3, R, R2, R3}, max_depth, slackness);
 };
 
-// auto initialize(const Algorithm& scramble) {
-//     load_tables();
-//     CubieCube cc;
-//     cc.apply(scramble);
+TwoGenReduction::TwoGenReduction(const solvers::B223 &block_solver, const TwoGenFinish &finisher) : b223_solver{block_solver}, two_gen_solver{finisher} {
+    // Reduce the number of corner permutations by using an equivalence index
+    // every two permutations with the same equivalence index have the same
+    // reduction sequences to two gen.
 
-//     return make_root(cc);
-// }
+    std::array<CubieCube, 120> two_gen_permutations;
+    for (unsigned k = 0; k < 120; ++k) {
+        unsigned p_index = two_gen_solver.corner_index_table[k];
+        two_gen_permutations[k] = CubieCube();
+        two_gen_permutations[k].cp.set_from_index(p_index);
+        // permutation_from_index(p_index, two_gen_permutations[k].cp);
+    }
+    // unsigned check_counter = 0;
+    corner_equivalence_table.fill(N_EQ_CLASSES);
+    unsigned class_index = 0;
 
-// std::array<unsigned, NS> rotations{
-//     symmetry_index(0, 3, 0, 0),  // DB
-//     symmetry_index(0, 0, 0, 0),  // DL
-//     symmetry_index(0, 1, 0, 0),  // DF
-//     symmetry_index(0, 2, 0, 0),  // DR
-//     symmetry_index(0, 3, 1, 0),  // UB
-//     symmetry_index(0, 0, 1, 0),  // UR
-//     symmetry_index(0, 2, 1, 0),  // UL
-//     symmetry_index(0, 1, 1, 0),  // UF
-//     symmetry_index(2, 0, 0, 0),  // LB
-//     symmetry_index(2, 1, 0, 0),  // LF
-//     symmetry_index(2, 3, 0, 0),  // RB
-//     symmetry_index(2, 2, 0, 0),  // RF
-// };
+    BFS_traversal<CubieCube, Move>(
+        [&](const CCNode node){
+            for (const CubieCube& perm : two_gen_permutations) {
+                CubieCube eq = perm;
+                eq = eq * node->state;
+                corner_equivalence_table[eq.cp.index()] =
+                    class_index;
+            } ++class_index;},
+        [&](const CCNode node){return corner_equivalence_table[index(node->state)] == N_EQ_CLASSES;},
+        HTM::moves);
 
-// auto solve(const Node<CubieCube>::sptr root, const unsigned& max_depth,
-//            const unsigned& slackness) {
-//     unsigned sym;
-//     CubieCube cc = root->state;
-//     for (unsigned s : rotations) {
-//         // Find the two_gen_rotation
-//         if (is_two_gen(cc.get_conjugate(s))) {
-//             sym = s;
-//         }
-//     }
 
-//     auto estimate = [&sym](const CubieCube& cc) {
-//         CubieCube conj = cc.get_conjugate(sym);
-//         unsigned e_index = edge_ptable[edge_index(conj)];
-//         unsigned c_index = corner_ptable[corner_index(conj)];
-//         return std::max(e_index, c_index);
-//     };
+    // std::deque<CubieCube> queue{CubieCube()};
+    // while (queue.size() > 0) {
+    //     CubieCube cc = queue.back();
+    //     queue.pop_back();
 
-//     auto is_solved = [](const CubieCube& cc) { return cc.is_solved(); };
-//     auto apply = [&sym](const Move& move, CubieCube& cc) { cc.apply(move); };
+    //     unsigned index = permutation_index(cc.cp);
+    //     if (corner_equivalence_table[index] == N_EQ_CLASSES) {
+    //         assert(class_index < N_EQ_CLASSES);
 
-//     auto directions =
-//         [&sym](const Node<CubieCube>::sptr node) -> std::vector<Move> {
-//         if (node->parent == nullptr) {
-//             return {move_anti_conj(R, sym),  move_anti_conj(R2, sym),
-//                     move_anti_conj(R3, sym), move_anti_conj(U, sym),
-//                     move_anti_conj(U2, sym), move_anti_conj(U3, sym)};
-//         } else if (node->last_move == move_anti_conj(R, sym) ||
-//                    node->last_move == move_anti_conj(R2, sym) ||
-//                    node->last_move == move_anti_conj(R3, sym)) {
-//             return {move_anti_conj(U, sym), move_anti_conj(U2, sym),
-//                     move_anti_conj(U3, sym)};
-//         }
-//         return {move_anti_conj(R, sym), move_anti_conj(R2, sym),
-//                 move_anti_conj(R3, sym)};
-//     };
+    //         for (const CubieCube& perm : two_gen_permutations) {
+    //             CubieCube eq = perm;
+    //             eq.apply(cc);
+    //             corner_equivalence_table[permutation_index(eq.cp)] =
+    //                 class_index;
+    //         }
+    //         for (auto move : HTM::moves) {
+    //             CubieCube next = cc;
+    //             next.apply(move);
+    //             queue.push_front(next);
+    //         }
+    //         ++class_index;
+    //     }
+    // }
+}
 
-//     auto solutions = IDAstar<false>(root, apply, estimate, is_solved,
-//                                     directions, max_depth, slackness);
-//     return solutions;
-// }
+bool TwoGenReduction::is_solved(const CubieCube& cube) const {
+    return b223_solver.is_solved(cube) && cube.eo.index() == 0 && corner_equivalence_table[cube.cp.index()] == 0;
+}
 
-}  // namespace two_gen
-
-// namespace two_gen_reduction {
-
-// constexpr unsigned NB = 3;
-// constexpr unsigned NS = b223::NS;
-// using Cube = std::array<MultiBlockCube<NB>, NS>;
-// constexpr unsigned N_EQ_CLASSES = 336;   // 336 = 8! / 5!
-// constexpr unsigned ESIZE = ipow(2, 11);  // Number of possible eo states
-// constexpr unsigned N_COMB_3EDGES =
-//     binomial(12, 3);  // Number of states that the 3 LF, DL, LB edges can be
-// constexpr unsigned TABLE_SIZE = N_EQ_CLASSES * ESIZE * N_COMB_3EDGES;
-
-// auto corner_block =
-//     Block<8, 0>("Corners", {ULF, URF, URB, ULB, DLF, DRF, DRB, DLB}, {});
-// auto c_m_table = BlockMoveTable(corner_block);
-// auto eo_m_table = EOMoveTable();
-// std::array<unsigned, 40320> corner_equivalence_table;
-// PruningTable<TABLE_SIZE> ptable;
-
-// void local_apply(const Move& move, const unsigned& k,
-//                  MultiBlockCube<NB>& subcube) {
-//     b223::m_table.sym_apply(move, b223::rotations[k][0], subcube[0]);
-//     b223::m_table.sym_apply(move, b223::rotations[k][1], subcube[1]);
-//     c_m_table.sym_apply(move, two_gen::rotations[k], subcube[2]);
-//     eo_m_table.sym_apply(move, two_gen::rotations[k], subcube[2]);
-// }
-
-// void apply(const Move& move, Cube& cube) {
-//     for (unsigned k = 0; k < NS; ++k) {
-//         b223::m_table.sym_apply(move, b223::rotations[k][0], cube[k][0]);
-//         b223::m_table.sym_apply(move, b223::rotations[k][1], cube[k][1]);
-//         c_m_table.sym_apply(move, two_gen::rotations[k], cube[k][2]);
-//         eo_m_table.sym_apply(move, two_gen::rotations[k], cube[k][2]);
-//     }
-// };
-
-// bool local_is_solved(const MultiBlockCube<NB>& subcube) {
-//     return (b223::block.is_solved(subcube[0]) &&
-//             b223::block.is_solved(subcube[1]) &&
-//             corner_equivalence_table[subcube[2].ccp] == 0 &&
-//             subcube[2].ceo == 0);
-// }
-
-// auto is_solved = [](const Cube& cube) {
-//     for (unsigned k = 0; k < NS; ++k) {
-//         if (local_is_solved(cube[k])) return true;
-//     }
-//     return false;
-// };
-
-// auto local_cc_initialize(const CubieCube& scramble_cc, const unsigned k) {
-//     MultiBlockCube<NB> ret;
-
-//     ret[0] = b223::block.to_coordinate_block_cube(
-//         scramble_cc.get_conjugate(b223::rotations[k][0]));
-//     ret[1] = b223::block.to_coordinate_block_cube(
-//         scramble_cc.get_conjugate(b223::rotations[k][1]));
-//     ret[2] = corner_block.to_coordinate_block_cube(
-//         scramble_cc.get_conjugate(two_gen::rotations[k]));
-//     ret[2].ceo =
-//         eo_index<NE, true>(scramble_cc.get_conjugate(two_gen::rotations[k]).eo);
-
-//     return ret;
-// }
-
-// Node<Cube>::sptr cc_initialize(const CubieCube& scramble_cc) {
-//     Cube ret;
-
-//     for (unsigned k = 0; k < NS; ++k) {
-//         ret[k] = local_cc_initialize(scramble_cc, k);
-//     }
-
-//     return make_root(ret);
-// }
-
-// unsigned phase_2_index(const MultiBlockCube<NB>& cube) {
-//     unsigned ci = corner_equivalence_table[cube[2].ccp];  // two gen corner
-//                                                           // equivalence class
-//     unsigned ei = cube[2].ceo;                            // eo state index
-//     unsigned cl = cube[0].cel;  // layout coordinate of the 3 edges from DL 123
-//     return (ci * ESIZE + ei) * N_COMB_3EDGES + cl;
-// }
+unsigned TwoGenReduction::index(const CubieCube& cube) const {
+    unsigned ci = corner_equivalence_table[cube.cp.index()];  // two gen corner
+                                                          // equivalence class
+    unsigned ei = cube.eo.index();                            // eo state index
+    // unsigned cl = cube[0].cel;  // layout coordinate of the 3 edges from DL 123
+    return ci * ESIZE + ei;
+}
 
 // unsigned max_estimate(const MultiBlockCube<NB>& cube) {
 //     unsigned h223 =
@@ -334,55 +250,9 @@ Solutions<CubieCube, Move> TwoGenFinish::solve(const Solutions<CubieCube, Move>&
 //     return std::max(h223, hphase2);
 // }
 
-// auto estimate = [](const Cube& cube) {
-//     unsigned ret = max_estimate(cube[0]);
-//     for (unsigned k = 0; k < NS; ++k) {
-//         unsigned e = max_estimate(cube[k]);
-//         ret = ret < e ? ret : e;
-//     }
-//     return ret;
-// };
-
-// void make_corner_equivalence_table() {
-//     // Reduce the number of corner permutations by using an equivalence index
-//     // every two permutations with the same equivalence index have the same
-//     // reduction sequences to two gen.
-
-//     two_gen::make_corner_index_table();  // make sure the conversion table is up
-//     std::array<CubieCube, 120> two_gen_permutations;
-//     for (unsigned k = 0; k < 120; ++k) {
-//         unsigned p_index = two_gen::corner_index_table[k];
-//         two_gen_permutations[k] = CubieCube();
-//         permutation_from_index(p_index, two_gen_permutations[k].cp);
-//     }
-//     unsigned check_counter = 0;
-
-//     corner_equivalence_table.fill(N_EQ_CLASSES);
-//     unsigned class_index = 0;
-//     std::deque<CubieCube> queue{CubieCube()};
-//     while (queue.size() > 0) {
-//         CubieCube cc = queue.back();
-//         queue.pop_back();
-
-//         unsigned index = permutation_index(cc.cp);
-//         if (corner_equivalence_table[index] == N_EQ_CLASSES) {
-//             assert(class_index < N_EQ_CLASSES);
-
-//             for (const CubieCube& perm : two_gen_permutations) {
-//                 CubieCube eq = perm;
-//                 eq.apply(cc);
-//                 corner_equivalence_table[permutation_index(eq.cp)] =
-//                     class_index;
-//             }
-//             for (auto move : HTM_Moves) {
-//                 CubieCube next = cc;
-//                 next.apply(move);
-//                 queue.push_front(next);
-//             }
-//             ++class_index;
-//         }
-//     }
-// }
+unsigned TwoGenReduction::estimate(const CubieCube& cube) const {
+    return std::max(b223_solver.estimate(cube), ptable.estimate(index(cube)));
+};
 
 // void load_tables() {
 //     make_corner_equivalence_table();
@@ -428,3 +298,4 @@ Solutions<CubieCube, Move> TwoGenFinish::solve(const Solutions<CubieCube, Move>&
 //     }, two_gen::solve, STEPFINAL{}, NONISS);
 // auto reduction = make_stepper(two_gen_reduction::cc_initialize,
 //                               two_gen_reduction::solve, finish);
+}  // namespace two_gen

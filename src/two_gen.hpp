@@ -6,6 +6,7 @@
 #include <queue>       // std::deque
 
 #include "epic.hpp" // program name and table dir
+#include "block.hpp" // 2x2x3 block solver
 #include "../extern/EpiCube/333/cubie_cube.hpp"
 #include "../extern/EpiCube/lib/pruning_table.hpp"
 #include "../extern/EpiCube/lib/search.hpp"
@@ -52,5 +53,21 @@ struct TwoGenFinish : BaseSolver {
     bool is_solved(const CubieCube& cc) const;
     Solutions<CubieCube, Move> rotate(const Solutions<CubieCube, Move>& nodes) const;
     Solutions<CubieCube, Move> solve(const Solutions<CubieCube, Move> &roots) const;
+};
+
+struct TwoGenReduction : BaseSolver {
+    static constexpr unsigned N_EQ_CLASSES = 336;   // 336 = 8! / 5!
+    static constexpr unsigned ESIZE = ipow(2, 11);  // Number of possible eo states
+    static constexpr unsigned TABLE_SIZE = N_EQ_CLASSES * ESIZE;
+    std::array<unsigned, 40320> corner_equivalence_table;
+    PruningTable<TABLE_SIZE> ptable;
+    TwoGenFinish two_gen_solver;
+    solvers::B223 b223_solver;
+
+    TwoGenReduction(const solvers::B223 &, const TwoGenFinish &);
+    unsigned index(const CubieCube& cc) const;
+    bool is_solved(const CubieCube&) const;
+    unsigned estimate(const CubieCube&) const;
+    unsigned solve(const Solutions<CubieCube, Move> &) const ;
 };
 }; // namespace two_gen

@@ -40,30 +40,28 @@ void two_gen_finish_test() {
     assert(solutions[0]->depth == 15);
 }
 
-// void two_gen_reduction_index_test() {
-//     namespace b223 = block_solver_223;
-//     two_gen_reduction::load_tables();
-//     auto root = two_gen_reduction::cc_initialize(CubieCube());
-//     auto cube = root->state;
+void two_gen_reduction_index_test() {
+    solvers::B223 block_solver = solvers::make_223_block_solver(false, 20, 0);
+    two_gen::TwoGenFinish solver;
+    two_gen::TwoGenReduction redux{block_solver, solver};
 
-//     assert(two_gen_reduction::is_solved(cube));
-//     for (auto move : {R, U, R3, U2, R}) {
-//         two_gen_reduction::apply(move, cube);
-//     }
-//     assert(two_gen_reduction::is_solved(cube));
-//     assert(two_gen_reduction::estimate(cube) == 0);
+    CubieCube cube("R U R' U2 R");
 
-//     for (auto move : {F, B3, R2, F3, B}) {
-//         two_gen_reduction::apply(move, cube);
-//     }
-//     assert(two_gen_reduction::is_solved(cube));
-//     assert(two_gen_reduction::estimate(cube) == 0);
+    assert(redux.is_solved(cube));
+    // (two_gen_reduction::is_solved(cube));
+    // assert(two_gen_reduction::estimate(cube) == 0);
 
-//     two_gen_reduction::apply(F, cube);
-//     assert(two_gen_reduction::max_estimate(cube[1]) == 1);
-//     two_gen_reduction::apply(B, cube);
-//     assert(two_gen_reduction::max_estimate(cube[1]) == 2);
-// }
+    // for (auto move : {F, B3, R2, F3, B}) {
+    //     two_gen_reduction::apply(move, cube);
+    // }
+    // assert(two_gen_reduction::is_solved(cube));
+    // assert(two_gen_reduction::estimate(cube) == 0);
+
+    // two_gen_reduction::apply(F, cube);
+    // assert(two_gen_reduction::max_estimate(cube[1]) == 1);
+    // two_gen_reduction::apply(B, cube);
+    // assert(two_gen_reduction::max_estimate(cube[1]) == 2);
+}
 
 // void two_gen_reduction_solve_test() {
 //     auto root = two_gen_reduction::initialize("R U R U R' U2 R' B D R U");

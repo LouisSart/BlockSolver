@@ -14,9 +14,9 @@ block_test: $(OBJ_DIR)/block.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c test/block_test.cpp -o $(OBJ_DIR)/block_test.o
 	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/block.o obj/block_test.o -o $(OBJ_DIR)/block_test
 
-two_gen_test: $(OBJ_DIR)/two_gen.o | obj
+two_gen_test: $(OBJ_DIR)/block.o $(OBJ_DIR)/two_gen.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c test/two_gen_test.cpp -o $(OBJ_DIR)/two_gen_test.o
-	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) obj/two_gen.o obj/two_gen_test.o -o $(OBJ_DIR)/two_gen_test
+	$(CXX) $(STD) $(OPT) $(INC) $(333_OBJ) $(OBJ_DIR)/block.o obj/two_gen.o obj/two_gen_test.o -o $(OBJ_DIR)/two_gen_test
 
 $(OBJ_DIR)/block.o: $(EPICUBE_DIR)/obj/333.o src/block.cpp src/block.hpp src/epic.hpp | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c src/block.cpp -o $(OBJ_DIR)/block.o
