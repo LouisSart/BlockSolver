@@ -143,9 +143,17 @@ TwoGenFinish::TwoGenFinish() {
     if (!corner_ptable.load(corner_pt_path)){
         print("Generating 2-gen finish corner table");
         corner_ptable.reset();
+        unsigned nodes = 0, depth = 0;
+        auto update = [&depth, &nodes](const CCNode node){
+            if (node->depth > depth){
+                print(depth, nodes);
+                nodes = 0;
+                ++depth;
+            }
+        };
         BFS_traversal<CubieCube, Move>(
-            [this](const Node<CubieCube, Move>::sptr node){corner_ptable[corner_index(node->state)] = node->depth;},
-            [this](const Node<CubieCube, Move>::sptr node){return corner_ptable.is_assigned(corner_index(node->state));},
+            [this, &nodes](const Node<CubieCube, Move>::sptr node){++nodes; corner_ptable[corner_index(node->state)] = node->depth;},
+            [this, &update](const Node<CubieCube, Move>::sptr node){update(node); return corner_ptable.is_assigned(corner_index(node->state));},
             {U, U2, U3, R, R2, R3}
         );
         corner_ptable.write(corner_pt_path);
