@@ -68,13 +68,17 @@ void two_gen_reduction_index_test() {
     assert(redux.estimate(cube) == 2);
 }
 
-// void two_gen_reduction_solve_test() {
-//     auto root = two_gen_reduction::initialize("R U R U R' U2 R' B D R U");
+void two_gen_reduction_solve_test() {
+    solvers::B223 block_solver = solvers::make_223_block_solver(false, 20, 0);
+    two_gen::TwoGenFinish solver;
+    two_gen::TwoGenReduction redux{block_solver, solver};
+    redux.set_parameters("two_gen_reduction", 0, 4, 0, false);
 
-//     auto solutions = two_gen_reduction::solve(root, 20, 0);
-//     assert(solutions.size() == 1);
-//     assert(solutions[0]->depth == 4);
-// }
+    auto root = make_root(CubieCube("R U R U R' U2 R' B D R U"));
+    auto solutions = redux.solve({root});
+    assert(solutions.size() == 1);
+    assert(solutions[0]->depth == 4);
+}
 
 // void two_gen_solve_test() {
 //     Algorithm scramble(
@@ -92,7 +96,7 @@ int main() {
     two_gen_index_test();
     two_gen_finish_test();
     two_gen_reduction_index_test();
-    // two_gen_reduction_solve_test();
+    two_gen_reduction_solve_test();
     // two_gen_solve_test();
     return 0;
 }

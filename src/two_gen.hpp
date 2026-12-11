@@ -73,6 +73,7 @@ struct TwoGenReduction : BaseSolver {
     void from_index(const unsigned &, CubieCube&) const; // couldn't make it work for ptable building
     bool is_solved(const CubieCube&) const;
     unsigned estimate(const CubieCube&) const;
-    unsigned solve(const Solutions<CubieCube, Move> &) const ;
+    Solutions<CubieCube, Move> solve(const Solutions<CubieCube, Move> &) const;
+
 };
 }; // namespace two_gen

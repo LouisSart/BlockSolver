@@ -242,45 +242,16 @@ void TwoGenReduction::from_index(const unsigned &c, CubieCube& cc) const {
     cc.cp.set_from_index(cp_representants[ci]);
 }
 
-// unsigned max_estimate(const MultiBlockCube<NB>& cube) {
-//     unsigned h223 =
-//         std::max(b223::get_estimate(cube[0]), b223::get_estimate(cube[1]));
-//     unsigned hphase2 = ptable[phase_2_index(cube)];
-//     return std::max(h223, hphase2);
-// }
-
 unsigned TwoGenReduction::estimate(const CubieCube& cube) const {
     return std::max(b223_solver.estimate(cube), ptable.estimate(index(cube)));
 };
 
-// void load_tables() {
-//     make_corner_equivalence_table();
-//     if (ptable.load("two_gen_reduction")) {
-//         return;
-//     } else {
-//         std::cout << "generating..." << std::endl;
-//         ptable.generate_BFS<true>(
-//             local_cc_initialize(CubieCube(), 1),
-//             [](const Move& move, MultiBlockCube<NB>& cube) {
-//                 local_apply(move, 1, cube);
-//             },
-//             phase_2_index);  // generate the pruning table
-//         ptable.write("two_gen_reduction");
-//     }
-// }
-
-// Node<Cube>::sptr initialize(const Algorithm& alg) {
-//     CubieCube cc;
-//     cc.apply(alg);
-//     return cc_initialize(cc);
-// }
-
-// auto solve(const Node<Cube>::sptr root, const unsigned& max_depth,
-//            const unsigned& slackness) {
-//     auto solutions =
-//         IDAstar<false>(root, apply, estimate, is_solved, max_depth, slackness);
-//     return solutions;
-// }
+Solutions<CubieCube, Move> TwoGenReduction::solve(const Solutions<CubieCube, Move> &roots) const {
+    return IDAstar<false, CubieCube, Move>(roots,
+        [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
+        [&](const CubieCube &cc) -> bool {return is_solved(cc);},
+        HTM::moves, max_depth, slackness);
+}
 
 // auto multi_root_solve(const std::deque<Node<Cube>::sptr> roots, const unsigned& max_depth,
 //            const unsigned& slackness) {
