@@ -45,22 +45,27 @@ void two_gen_reduction_index_test() {
     two_gen::TwoGenFinish solver;
     two_gen::TwoGenReduction redux{block_solver, solver};
 
-    CubieCube cube("R U R' U2 R");
+    CubieCube cube;
+    for (unsigned k = 0; k < redux.TABLE_SIZE; ++k) {
+        redux.from_index(k, cube);
+        assert(redux.index(cube) == k);
+    }
 
+    cube = CubieCube();
+    assert(redux.corner_equivalence_table[cube.cp.index()] == 0);
+    cube.apply("R U R' U R' U R U R' U2");
+    assert(redux.corner_equivalence_table[cube.cp.index()] == 0);
     assert(redux.is_solved(cube));
-    // (two_gen_reduction::is_solved(cube));
-    // assert(two_gen_reduction::estimate(cube) == 0);
+    assert(redux.estimate(cube) == 0);
 
-    // for (auto move : {F, B3, R2, F3, B}) {
-    //     two_gen_reduction::apply(move, cube);
-    // }
-    // assert(two_gen_reduction::is_solved(cube));
-    // assert(two_gen_reduction::estimate(cube) == 0);
+    cube.apply("F B' R2 F' B");
+    assert(redux.is_solved(cube));
+    assert(redux.estimate(cube) == 0);
 
-    // two_gen_reduction::apply(F, cube);
-    // assert(two_gen_reduction::max_estimate(cube[1]) == 1);
-    // two_gen_reduction::apply(B, cube);
-    // assert(two_gen_reduction::max_estimate(cube[1]) == 2);
+    cube.apply(D);
+    assert(redux.estimate(cube) == 1);
+    cube.apply(B);
+    assert(redux.estimate(cube) == 2);
 }
 
 // void two_gen_reduction_solve_test() {
@@ -86,7 +91,7 @@ int main() {
     pairing_test();
     two_gen_index_test();
     two_gen_finish_test();
-    // two_gen_reduction_index_test();
+    two_gen_reduction_index_test();
     // two_gen_reduction_solve_test();
     // two_gen_solve_test();
     return 0;

@@ -185,62 +185,61 @@ TwoGenReduction::TwoGenReduction(const solvers::B223 &block_solver, const TwoGen
 
     std::array<CubieCube, 120> two_gen_permutations;
     for (unsigned k = 0; k < 120; ++k) {
+        // Build the set of all two gen corner permutations
         unsigned p_index = two_gen_solver.corner_index_table[k];
         two_gen_permutations[k] = CubieCube();
         two_gen_permutations[k].cp.set_from_index(p_index);
-        // permutation_from_index(p_index, two_gen_permutations[k].cp);
     }
-    // unsigned check_counter = 0;
+
     corner_equivalence_table.fill(N_EQ_CLASSES);
     unsigned class_index = 0;
 
     BFS_traversal<CubieCube, Move>(
+        // Build the correspondance table between cp and class index
         [&](const CCNode node){
+            assert(class_index < N_EQ_CLASSES);
+            cp_representants[class_index] = node->state.cp.index();
             for (const CubieCube& perm : two_gen_permutations) {
-                CubieCube eq = perm;
-                eq = eq * node->state;
-                corner_equivalence_table[eq.cp.index()] =
-                    class_index;
-            } ++class_index;},
-        [&](const CCNode node){return corner_equivalence_table[index(node->state)] == N_EQ_CLASSES;},
-        HTM::moves);
+                CubieCube eq = perm * node->state;
+                assert(eq.cp.index() < factorial(8));
+                corner_equivalence_table[eq.cp.index()] = class_index;
+            } ++class_index;
+        },
+        [&](const CCNode node){
+            return corner_equivalence_table[node->state.cp.index()] != N_EQ_CLASSES;
+        },
+        HTM::moves
+    );
+    assert(class_index == 336);
 
-
-    // std::deque<CubieCube> queue{CubieCube()};
-    // while (queue.size() > 0) {
-    //     CubieCube cc = queue.back();
-    //     queue.pop_back();
-
-    //     unsigned index = permutation_index(cc.cp);
-    //     if (corner_equivalence_table[index] == N_EQ_CLASSES) {
-    //         assert(class_index < N_EQ_CLASSES);
-
-    //         for (const CubieCube& perm : two_gen_permutations) {
-    //             CubieCube eq = perm;
-    //             eq.apply(cc);
-    //             corner_equivalence_table[permutation_index(eq.cp)] =
-    //                 class_index;
-    //         }
-    //         for (auto move : HTM::moves) {
-    //             CubieCube next = cc;
-    //             next.apply(move);
-    //             queue.push_front(next);
-    //         }
-    //         ++class_index;
-    //     }
-    // }
+    if (!ptable.load(ptable_path)) {
+        ptable.generate<CubieCube, true>(
+            [&](const CubieCube& cc) { return index(cc); },
+            [&](const unsigned c, CubieCube &cc){ from_index(c, cc); },
+            cube333::HTM::moves, 1, 7, 0
+        );
+        ptable.write(ptable_path);
+    }
 }
 
 bool TwoGenReduction::is_solved(const CubieCube& cube) const {
-    return b223_solver.is_solved(cube) && cube.eo.index() == 0 && corner_equivalence_table[cube.cp.index()] == 0;
+    return b223_solver.is_solved(cube) && cube.eo.index(true) == 0 && corner_equivalence_table[cube.cp.index()] == 0;
 }
 
 unsigned TwoGenReduction::index(const CubieCube& cube) const {
-    unsigned ci = corner_equivalence_table[cube.cp.index()];  // two gen corner
-                                                          // equivalence class
-    unsigned ei = cube.eo.index();                            // eo state index
-    // unsigned cl = cube[0].cel;  // layout coordinate of the 3 edges from DL 123
+    unsigned ci = corner_equivalence_table[cube.cp.index()];  // two gen corner equivalence class
+    unsigned ei = cube.eo.index(true);                        // eo state index
+    assert(ci < N_EQ_CLASSES);
+    assert(ei < ESIZE);
     return ci * ESIZE + ei;
+}
+
+void TwoGenReduction::from_index(const unsigned &c, CubieCube& cc) const {
+    unsigned ci = c / ESIZE, ei = c % ESIZE;
+    assert(ci < N_EQ_CLASSES);
+    assert(ei < ESIZE);
+    cc.eo.set_from_index(ei, true);
+    cc.cp.set_from_index(cp_representants[ci]);
 }
 
 // unsigned max_estimate(const MultiBlockCube<NB>& cube) {

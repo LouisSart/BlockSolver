@@ -59,13 +59,18 @@ struct TwoGenReduction : BaseSolver {
     static constexpr unsigned N_EQ_CLASSES = 336;   // 336 = 8! / 5!
     static constexpr unsigned ESIZE = ipow(2, 11);  // Number of possible eo states
     static constexpr unsigned TABLE_SIZE = N_EQ_CLASSES * ESIZE;
-    std::array<unsigned, 40320> corner_equivalence_table;
-    PruningTable<TABLE_SIZE> ptable;
+    fs::path ptable_path = ptable_dir / "two_gen_reduction";
+
     TwoGenFinish two_gen_solver;
     solvers::B223 b223_solver;
 
+    std::array<unsigned, Permutation<cube333::NC>::CARD> corner_equivalence_table;
+    std::array<unsigned, N_EQ_CLASSES> cp_representants;
+    PruningTable<TABLE_SIZE> ptable;
+
     TwoGenReduction(const solvers::B223 &, const TwoGenFinish &);
     unsigned index(const CubieCube& cc) const;
+    void from_index(const unsigned &, CubieCube&) const; // couldn't make it work for ptable building
     bool is_solved(const CubieCube&) const;
     unsigned estimate(const CubieCube&) const;
     unsigned solve(const Solutions<CubieCube, Move> &) const ;
