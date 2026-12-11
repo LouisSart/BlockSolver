@@ -31,7 +31,6 @@ scramble should be written in Singmaster notation with one blank space as the se
 
 ## TODO
 
-Generate rotations and inverse of starting position
-Retrieve skeleton
-Allow using with a move that cancels with previous step
-Tune solver parameters
+Premoves
+Two step two gen solver
+direct optimal l3c solver
