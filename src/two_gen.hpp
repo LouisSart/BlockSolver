@@ -59,7 +59,8 @@ struct TwoGenReduction : BaseSolver {
     static constexpr unsigned N_EQ_CLASSES = 336;   // 336 = 8! / 5!
     static constexpr unsigned ESIZE = ipow(2, 11);  // Number of possible eo states
     static constexpr unsigned TABLE_SIZE = N_EQ_CLASSES * ESIZE;
-    fs::path ptable_path = ptable_dir / "two_gen_reduction";
+    std::string label = "two_gen_reduction";
+    fs::path ptable_path = ptable_dir / label;
 
     TwoGenFinish two_gen_solver;
     solvers::B223 b223_solver;

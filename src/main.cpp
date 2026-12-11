@@ -25,6 +25,17 @@ int main (int argc, const char* argv[]){
         solutions.sort_by_depth();
         solutions.show();
 
+    } else if (strcmp(argv[1], "two_gen_reduction") == 0) {
+
+        solvers::B223 block_solver = solvers::make_223_block_solver(false, max_depth, slackness);
+        two_gen::TwoGenFinish solver;
+        two_gen::TwoGenReduction redux{block_solver, solver};
+        redux.set_parameters("two_gen_reduction", niss, max_depth, slackness, false);
+
+        auto solutions = redux.solve(make_root(cube333::CubieCube(scramble)));
+        solutions.sort_by_depth();
+        solutions.show();
+
     } else if (strcmp(argv[1], "two_gen") == 0) {
 
         auto solver = two_gen::TwoGenFinish();
