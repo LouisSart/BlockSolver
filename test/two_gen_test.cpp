@@ -80,16 +80,13 @@ void two_gen_reduction_solve_test() {
     assert(solutions[0]->depth == 4);
 }
 
-// void two_gen_solve_test() {
-//     Algorithm scramble(
-//         "R' U' F U' R' D L' U2 B' R2 U2 D' B2 R2 U' R2 U L2 B2 L F' R' U' F");
-//     auto root = std::make_shared<StepNode>(scramble);
-//     auto solutions = reduction({root}, 25, 1000, 0);
-//     for (auto&& node : solutions) {
-//         std::cout << "----------------" << std::endl;
-//         node->get_skeleton({"2-gen Reduction", "Finish"}).show();
-//     }
-// }
+void two_gen_solve_test() {
+    auto root = make_root(CubieCube("R' U' F U' R' D L' U2 B' R2 U2 D' B2 R2 U' R2 U L2 B2 L F' R' U' F"));
+    auto solver = solvers::make_two_gen_solver(false, 30, 0);
+
+    auto solutions = solver.solve({root});
+    solver.show(solutions);
+}
 
 int main() {
     pairing_test();
@@ -97,6 +94,6 @@ int main() {
     two_gen_finish_test();
     two_gen_reduction_index_test();
     two_gen_reduction_solve_test();
-    // two_gen_solve_test();
+    two_gen_solve_test();
     return 0;
 }

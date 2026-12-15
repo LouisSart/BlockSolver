@@ -78,3 +78,9 @@ struct TwoGenReduction : BaseSolver {
 
 };
 }; // namespace two_gen
+
+namespace solvers {
+    using TwoGenSolver = MultiStep<CubieCube, Move, two_gen::TwoGenReduction, two_gen::TwoGenFinish>;
+
+    TwoGenSolver make_two_gen_solver(const bool& niss, const unsigned& slackness, const unsigned& max_depth);
+}
