@@ -255,7 +255,7 @@ unsigned TwoGenReduction::estimate(const CubieCube& cube) const {
 };
 
 Solutions<CubieCube, Move> TwoGenReduction::solve(const Solutions<CubieCube, Move> &roots) const {
-    return IDAstar<false, CubieCube, Move>(roots,
+    return IDAstar<false, CubieCube, Move>(b223_solver.rotate(roots),
         [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
         [&](const CubieCube &cc) -> bool {return is_solved(cc);},
         HTM::moves, max_depth, slackness);

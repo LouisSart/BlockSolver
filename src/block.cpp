@@ -30,7 +30,7 @@ B223 make_223_block_solver(const bool& niss, const unsigned& max_depth, const un
         symmetry_index(0,3,0,0), symmetry_index(2,3,0,0), symmetry_index(0,3,1,0)
     };
 
-    BlockSolver b223_solver{block1, block2};
+    BlockSolver b223_solver{b223_rotations, block1, block2};
     b223_solver.set_parameters("223", niss, max_depth, slackness);
 
     return b223_solver;
