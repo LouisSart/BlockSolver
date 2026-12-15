@@ -274,20 +274,18 @@ Solutions<CubieCube, Move> TwoGenReduction::solve(const Solutions<CubieCube, Mov
         [&](const CubieCube &cc) -> bool {return is_solved(cc);},
         HTM::moves, max_depth, slackness);
 }
-
-// auto multi_root_solve(const std::deque<Node<Cube>::sptr> roots, const unsigned& max_depth,
-//            const unsigned& slackness) {
-//     auto solutions =
-//         IDAstar<false>(roots, apply, estimate, is_solved, max_depth, slackness);
-//     return solutions;
-// }
-
-// }  // namespace two_gen_reduction
-
-// auto finish =
-//     make_stepper([](const CubieCube &cc){
-//         return make_root<CubieCube>(cc, false);
-//     }, two_gen::solve, STEPFINAL{}, NONISS);
-// auto reduction = make_stepper(two_gen_reduction::cc_initialize,
-//                               two_gen_reduction::solve, finish);
 }  // namespace two_gen
+
+namespace solvers {
+    using namespace two_gen;
+
+    TwoGenSolver make_two_gen_solver(const bool& niss, const unsigned& max_depth, const unsigned& slackness) {
+        B223 block_solver = make_223_block_solver(niss, max_depth, slackness);
+        TwoGenFinish solver;
+        TwoGenReduction redux{block_solver, solver};
+        redux.set_parameters("two_gen_reduction", niss, max_depth, slackness, false);
+        solver.set_parameters("2-gen finish", false, max_depth, 0);
+
+        return make_multistep_solver(redux, solver);
+    }
+}

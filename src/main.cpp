@@ -38,11 +38,11 @@ int main (int argc, const char* argv[]){
 
     } else if (strcmp(argv[1], "two_gen") == 0) {
 
-        auto solver = two_gen::TwoGenFinish();
-        solver.set_parameters("2-gen finish", false, max_depth, slackness);
-        auto solutions = solver.solve(make_root(cube333::CubieCube(scramble)));
+        auto solver = solvers::make_two_gen_solver(niss, max_depth, slackness);
+
+        auto solutions = solver.solve({make_root(cube333::CubieCube(scramble))});
         solutions.sort_by_depth();
-        solutions.show();
+        solver.show(solutions);
 
     } else if (strcmp(argv[1], "222") == 0) {
 
