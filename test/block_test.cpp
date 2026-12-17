@@ -49,9 +49,19 @@ void test_block_solves() {
 }
 
 void test_premoves() {
-    auto pre = solvers::premove({make_root(CubieCube())}, 2);
-
+    auto pre = cube333::make_premove(CubieCube(), 2);
     assert(pre.size() == 262);
+
+    Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
+    BlockSolver cross_solver{cross};
+    cross_solver.set_parameters("Cross", false, 6, 0);
+
+    auto cc = CubieCube("R' U' F D' U2 F2 D' L2 U2 F2 L2 D' B2 U' L F D' U' R' F2 R' U2 R' F2 R' U' F");
+    auto roots = cube333::make_premove(cc, 1);
+    assert(roots.back()->inverse == false);
+    assert(cross_solver.niss == false);
+    auto solutions = cross_solver.solve(roots);
+    solutions.show();
 }
 
 void test_multistep(){

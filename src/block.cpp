@@ -68,6 +68,7 @@ BLOX make_block_l3c_solver(const bool& niss, const unsigned& max_depth, const un
     };
 
     auto b222_solver = make_222_block_solver(niss, max_depth, slackness);
+    b222_solver.set_parameters("2x2x2", niss, max_depth, slackness, true, false);
     F2LM1 f2lm1_solver{b222_to_f2lm1_rotations, b222, f2lm1};
     f2lm1_solver.set_parameters("F2L-1", niss, max_depth, slackness);
     EDGES edge_solver{b222, f2lm1, top_cross};
@@ -77,27 +78,6 @@ BLOX make_block_l3c_solver(const bool& niss, const unsigned& max_depth, const un
     BLOX three_step_l3c_solver = make_multistep_solver(b222_solver, f2lm1_solver, l3c_solver);
 
     return  three_step_l3c_solver;
-}
-
-Solutions<CubieCube, Move> premove(const Solutions<CubieCube, Move>& roots, const unsigned& p) {
-    Solutions<CubieCube, Move> ret = roots;
-    Solutions<CubieCube, Move> current;
-    CubieCube cube;
-
-    assert(std::ranges::all_of(roots, [](const Node<CubieCube, Move>::sptr node){ return node->depth == 0;}));
-
-    for (unsigned k = 0; k < p; ++k) {
-        for (auto node : ret) {
-            if (node->depth == k) {
-                auto children = node->expand(HTM::moves);
-                current.insert(current.end(), children.begin(), children.end());
-            }
-        }
-        ret.insert(ret.end(), current.begin(), current.end());
-        current.clear();
-    }
-
-    return ret;
 }
 }; // namespace solvers
 
