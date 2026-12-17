@@ -49,6 +49,45 @@ U2 L2 D2 R' U2 B R F2 R2 D' // 2-gen reduction (10)
 F L F L' F' L2 F2 L2 F L2 F2 L2 F' L F2 // 2-gen finish (15)
 ```
 
+```terminal
+$./obj/epic 223 -P 3 -N "R' U' F L' F U D R' B L' F' R2 F R2 D' B2 R2 L2 D' B2 L2 U2 R2 U' R' U' F"
+U L2 B (D R F L' U2) (8)
+(R F L) U L2 B U2 L2 (8)
+U L2 (D R F L' U2 B') (8)
+L' (D' B2 L' F R' F R) (8)
+U' (D F L' U2 B' L2 U2) (8)
+U2 (D F L' U2 B' L2 U) (8)
+(B2) U' L2 D B2 L' F' L' (8)
+(D) R' B2 U L2 R2 B L (8)
+(D) R' B2 R2 U L2 B L (8)
+(B2 R F' R2 U B L B') (8)
+(D F R' F L' B' L2 U') (8)
+(B2 D2 F2 D L R' F U) (8)
+(D' F B L' R' F L R) (8)
+```
+
+```terminal
+$ ./obj/epic block_l3c -N -O 1 "R' U' F L' F U D R' B L' F' R2 F R2 D' B2 R2 L2 D' B2 L2 U2 R2 U' R' U' F"
+(L2 F2 D' L R' F) // 2x2x2 (6)
+(R2 B' U B2 R' B2) // F2L-1 (6)
+(D' F2 L' U L U F2 D R') // L3C (9)
+```
+
+```terminal
+$ ./obj/epic block_l3c -N -P 1 -O 1 "R' U' F L' F U D R' B L' F' R2 F R2 D' B2 R2 L2 D' B2 L2 U2 R2 U' R' U' F"
+B2 (L U2 B F2 L) // 2x2x2 (6)
+(R2 U2 B U' B' F') // F2L-1 (6)
+(U' R B' R' B R2 U R') // L3C (8)
+
+B2 (L U2 B F2 L) // 2x2x2 (6)
+(R2 U2 B U' B' F') // F2L-1 (6)
+(R' U' B' R2 B R' U R) // L3C (8)
+
+(D) R U L2 B L // 2x2x2 (6)
+R' B' D2 B F R' // F2L-1 (6)
+F2 D' F2 U' F D F' U // L3C (8)
+```
+
 ## Stats
 
 ### Two gen distributions
