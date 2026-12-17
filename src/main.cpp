@@ -46,7 +46,7 @@ int main (int argc, const char* argv[]){
 
     } else if (strcmp(argv[1], "223") == 0) {
 
-        auto solver = solvers::make_223_block_solver(niss, max_depth, slackness);
+        auto solver = solvers::make_223_block_solver(false, max_depth, slackness);
         auto solutions = solver.solve(make_premove(cube333::CubieCube(scramble), niss, premoves));
         solutions.sort_by_depth();
         solutions.show();
