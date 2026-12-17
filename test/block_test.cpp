@@ -48,6 +48,12 @@ void test_block_solves() {
     solutions = b223_solver.solve(cube333::make_root(CubieCube::random_state()));
 }
 
+void test_premoves() {
+    auto pre = solvers::premove({make_root(CubieCube())}, 2);
+
+    assert(pre.size() == 262);
+}
+
 void test_multistep(){
     Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
     BlockSolver cross_solver{cross};
@@ -67,6 +73,7 @@ void test_multistep(){
 int main(){
     test_partial();
     test_block_solves();
+    test_premoves();
     test_multistep();
 	return 0;
 }

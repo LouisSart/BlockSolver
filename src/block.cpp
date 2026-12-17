@@ -79,6 +79,25 @@ BLOX make_block_l3c_solver(const bool& niss, const unsigned& max_depth, const un
     return  three_step_l3c_solver;
 }
 
+Solutions<CubieCube, Move> premove(const Solutions<CubieCube, Move>& roots, const unsigned& p) {
+    Solutions<CubieCube, Move> ret = roots;
+    Solutions<CubieCube, Move> current;
+    CubieCube cube;
 
+    assert(std::ranges::all_of(roots, [](const Node<CubieCube, Move>::sptr node){ return node->depth == 0;}));
+
+    for (unsigned k = 0; k < p; ++k) {
+        for (auto node : ret) {
+            if (node->depth == k) {
+                auto children = node->expand(HTM::moves);
+                current.insert(current.end(), children.begin(), children.end());
+            }
+        }
+        ret.insert(ret.end(), current.begin(), current.end());
+        current.clear();
+    }
+
+    return ret;
+}
 }; // namespace solvers
 

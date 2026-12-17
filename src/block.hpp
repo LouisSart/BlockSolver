@@ -281,6 +281,8 @@ struct L3CSolver : BaseSolver {
 
 namespace solvers {
 
+Solutions<CubieCube, Move> premove(const Solutions<CubieCube, Move>& roots, const unsigned& p);
+
 using B222 = BlockSolver<Block<1, 3>>;
 using B223 = BlockSolver<Block<2, 3>, Block<2, 3>>;
 using F2LM1 = BlockSolver<Block<1, 3>, Block<2, 4>>;
