@@ -19,13 +19,6 @@ int main (int argc, const char* argv[]){
         auto solutions = solver.solve<false>(make_premove(cube333::CubieCube(scramble), niss, premoves));
         solver.show(solutions);
 
-    } else if (strcmp(argv[1], "l3c") == 0) {
-
-        auto solver = solvers::make_l3c_solver(niss, max_depth, slackness);
-        auto solutions = solver.solve(make_root(cube333::CubieCube(scramble))); // no niss no premoves for final step
-        solutions.sort_by_depth();
-        solutions.show();
-
     } else if (strcmp(argv[1], "two_gen_reduction") == 0) {
 
         solvers::B223 block_solver = solvers::make_223_block_solver(false, max_depth, slackness);

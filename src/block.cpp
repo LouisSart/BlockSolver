@@ -36,27 +36,6 @@ B223 make_223_block_solver(const bool& niss, const unsigned& max_depth, const un
     return b223_solver;
 }
 
-L3C make_l3c_solver(const bool& niss, const unsigned& max_depth, const unsigned& slackness) {
-    static const Block<1, 3> b222({DLB}, {DL, DB, LB}, "222");
-    static const Block<2, 4> f2lm1({DLF, DRB}, {LF, DF, DR, RB}, "222_to_f2l-1");
-    static const Block<0, 4> top_cross({}, {UF, UL, UR, UB}, "f2l-1_to_solved_edges");
-    static const std::vector<unsigned> f2lm1_rotations = std::vector{
-        symmetry_index(0,0,0,0), symmetry_index(0,1,0,0), symmetry_index(0,2,0,0), symmetry_index(0,3,0,0),
-        symmetry_index(1,0,0,0), symmetry_index(1,1,0,0), symmetry_index(1,2,0,0), symmetry_index(1,3,0,0),
-        symmetry_index(2,0,0,0), symmetry_index(2,1,0,0), symmetry_index(2,2,0,0), symmetry_index(2,3,0,0),
-        symmetry_index(0,0,1,0), symmetry_index(0,1,1,0), symmetry_index(0,2,1,0), symmetry_index(0,3,1,0),
-        symmetry_index(1,0,1,0), symmetry_index(1,1,1,0), symmetry_index(1,2,1,0), symmetry_index(1,3,1,0),
-        symmetry_index(2,0,1,0), symmetry_index(2,1,1,0), symmetry_index(2,2,1,0), symmetry_index(2,3,1,0),
-    };
-
-    EDGES edge_solver{f2lm1_rotations, b222, f2lm1, top_cross};
-    edge_solver.set_parameters("", niss, max_depth, slackness);
-    L3C l3c_solver{edge_solver};
-    l3c_solver.set_parameters("L3C", niss, max_depth, slackness);
-
-    return l3c_solver;
-}
-
 BLOX make_block_l3c_solver(const bool& niss, const unsigned& max_depth, const unsigned& slackness){
     static const Block<1, 3> b222({DLB}, {DL, DB, LB}, "222");
     static const Block<2, 4> f2lm1({DLF, DRB}, {LF, DF, DR, RB}, "222_to_f2l-1");
