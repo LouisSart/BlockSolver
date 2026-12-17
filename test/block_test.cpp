@@ -49,11 +49,11 @@ void test_block_solves() {
 }
 
 void test_premoves() {
-    auto pre = cube333::make_premove(CubieCube(), 0);
+    auto pre = cube333::make_premove(CubieCube(), false, 0);
     assert(pre.size() == 1);
-    pre = cube333::make_premove(CubieCube(), 0, 1);
+    pre = cube333::make_premove(CubieCube(), true, 0);
     assert(pre.size() == 2);
-    pre = cube333::make_premove(CubieCube(), 2);
+    pre = cube333::make_premove(CubieCube(), false, 2);
     assert(pre.size() == 262);
 
     Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
