@@ -179,22 +179,7 @@ bool TwoGenFinish::is_solved(const CubieCube& cc) const {
 };
 
 Solutions<CubieCube, Move> TwoGenFinish::solve(const Solutions<CubieCube, Move>& roots) const {
-
-    unsigned step;
-    if (roots.back()->is_root()) step = 0;
-    else step = roots.back()->step + 1;
-
-    Solutions<CubieCube, Move> queue;
-    for (auto node : roots) {
-        assert(is_two_gen(node->state));
-        queue.emplace_back(new Node(
-            node->state, node->depth,
-            node->shared_from_this(), node->inverse,
-            Move::NONE, node->sym, step)
-        );
-    }
-
-    return IDAstar<false, CubieCube, Move>(queue,
+    return IDAstar<false, CubieCube, Move>(roots,
         [&](const CubieCube &cc) -> unsigned {return estimate(cc);},
         [&](const CubieCube &cc) -> bool {return is_solved(cc);},
         {U, U2, U3, R, R2, R3}, max_depth, slackness);

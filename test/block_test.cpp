@@ -55,29 +55,21 @@ void test_premoves() {
     assert(pre.size() == 2);
     pre = cube333::make_premove(CubieCube(), false, 2);
     assert(pre.size() == 262);
-
-    Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
-    BlockSolver cross_solver{cross};
-    cross_solver.set_parameters("Cross", false, 6, 0);
-
-    auto cc = CubieCube("R' U' F L' B' L' F' D' F' R' L' U B R2 B D2 R2 B2 R2 B L2 D2 L2 F2 R' U' F");
-    auto roots = cube333::make_premove(cc, 1, true);
-    auto solutions = cross_solver.solve(roots);
 }
 
 void test_multistep(){
     Block<0, 4> cross({}, {DF, DL, DB, DR}, "cross");
     BlockSolver cross_solver{cross};
-    cross_solver.set_parameters("Cross", true, 6, 1);
+    cross_solver.set_parameters("Cross", false, 6, 1);
     Block<1, 1> first_pair({DLB}, {LB}, "first pair");
     BlockSolver xcross_solver(cross, first_pair);
     xcross_solver.set_parameters("first pair", true, 9, 0);
 
-    auto root = cube333::make_root(CubieCube("R' U' F B2 L2 B2 L' R2 B2 R' U2 R' F R B D' L R F' U2 F2 D2 U' R' U' F"));
+    auto root = cube333::make_premove(CubieCube("R' U' F B2 L2 B2 L' R2 B2 R' U2 R' F R B D' L R F' U2 F2 D2 U' R' U' F"), 1, true);
     auto inspection = make_multistep_solver(cross_solver, xcross_solver);
     auto solutions = inspection.solve(root);
     inspection.show(solutions);
-    assert(solutions.size() == 1);
+    assert(solutions.size() == 4);
     assert(solutions[0]->depth == 9);
 }
 
